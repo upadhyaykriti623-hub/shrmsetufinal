@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Feedback | ShramSetu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #FFF8E7;
+            color: #4B3621;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .feedback-container {
+            background: #FFF1D6;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #6B4226;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 30px;
+            color: #8B5A3C;
+        }
+        .info-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #FF7F11;
+            margin: 20px 0;
+        }
+        .question {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            border-left: 4px solid #FF7F11;
+        }
+        .question label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #4B3621;
+        }
+        .rating-input {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .rating-btn {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+        .rating-btn:hover,
+        .rating-btn.active {
+            background: #FF7F11;
+            color: white;
+            border-color: #FF7F11;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #FF7F11;
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #6B4226;
+        }
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background: #d4edda;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        .success-message.show {
+            display: block;
+        }
+        .success-message h2 {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+        .success-message p {
+            color: #155724;
+            margin: 0;
+        }
+        .lang-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .lang-selector select {
+            background: #FF7F11;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #6B4226;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            text-align: center;
+        }
+        .back-btn:hover {
+            background: #FF7F11;
+        }
+    </style>
+</head>
+<body>
+    <div class="lang-selector">
+        <select id="langSelector" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="bn">বাংলা</option>
+            <option value="te">తెలుగు</option>
+            <option value="mr">मराठी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="ur">اردو</option>
+            <option value="gu">ગુજરાતી</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="or">ଓଡ଼ିଆ</option>
+            <option value="ml">മലയാളം</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="as">অসমীয়া</option>
+        </select>
+    </div>
+
+    <div class="feedback-container">
+        <h1 id="mainTitle">Worker Feedback Form</h1>
+        <div class="subtitle" id="subtitle">Automated Feedback Collection</div>
+
+        <div id="feedbackForm">
+            <div class="info-box" id="infoBox"></div>
+            <div id="questionContainer"></div>
+            <button id="submitBtn" onclick="submitFeedback()" disabled>Submit Feedback</button>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <h2 id="thankYouTitle">Thank You!</h2>
+            <p id="thankYouMsg">Your feedback has been recorded successfully.</p>
+        </div>
+
+        <a href="labour_dashboard.html" class="back-btn" id="backBtn">Back to Dashboard</a>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                mainTitle: 'Worker Feedback Form',
+                subtitle: 'Automated Feedback Collection',
+                infoBox: 'This automated system collects feedback about your recent work experience.',
+                thankYouTitle: 'Thank You!',
+                thankYouMsg: 'Your feedback has been recorded successfully.',
+                backBtn: 'Back to Dashboard',
+                submitBtn: 'Submit Feedback',
+                question1: 'How would you rate your overall work experience?',
+                question2: 'Was the work environment safe and comfortable?',
+                question3: 'Did you receive all payments on time?',
+                question4: 'How was the communication with the hirer?',
+                question5: 'Would you work with this hirer again?',
+                question6: 'How would you rate the hirer\'s professionalism?'
+            },
+            hi: {
+                mainTitle: 'कामगार प्रतिक्रिया फॉर्म',
+                subtitle: 'स्वचालित प्रतिक्रिया संग्रह',
+                infoBox: 'यह स्वचालित सिस्टम आपके हाल के काम के अनुभव के बारे में प्रतिक्रिया एकत्र करता है।',
+                thankYouTitle: 'धन्यवाद!',
+                thankYouMsg: 'आपकी प्रतिक्रिया सफलतापूर्वक दर्ज कर दी गई है।',
+                backBtn: 'डैशबोर्ड पर वापस जाएं',
+                submitBtn: 'प्रतिक्रिया सबमिट करें',
+                question1: 'आप अपने समग्र कार्य अनुभव को कैसे रेट करेंगे?',
+                question2: 'क्या कार्य वातावरण सुरक्षित और आरामदायक था?',
+                question3: 'क्या आपको सभी भुगतान समय पर प्राप्त हुए?',
+                question4: 'नियोक्ता के साथ संचार कैसा था?',
+                question5: 'क्या आप इस नियोक्ता के साथ फिर से काम करेंगे?',
+                question6: 'आप नियोक्ता की व्यावसायिकता को कैसे रेट करेंगे?'
+            },
+            bn: {
+                mainTitle: 'কর্মী প্রতিক্রিয়া ফর্ম',
+                subtitle: 'স্বয়ংক্রিয় প্রতিক্রিয়া সংগ্রহ',
+                infoBox: 'এই স্বয়ংক্রিয় সিস্টেম আপনার সাম্প্রতিক কাজের অভিজ্ঞতা সম্পর্কে প্রতিক্রিয়া সংগ্রহ করে।',
+                thankYouTitle: 'ধন্যবাদ!',
+                thankYouMsg: 'আপনার প্রতিক্রিয়া সফলভাবে রেকর্ড করা হয়েছে।',
+                backBtn: 'ড্যাশবোর্ডে ফিরুন',
+                submitBtn: 'প্রতিক্রিয়া জমা দিন',
+                question1: 'আপনি আপনার সামগ্রিক কাজের অভিজ্ঞতা কীভাবে রেট করবেন?',
+                question2: 'কর্ম পরিবেশ নিরাপদ এবং আরামদায়ক ছিল?',
+                question3: 'আপনি সময়মতো সমস্ত অর্থপ্রদান পেয়েছেন?',
+                question4: 'নিয়োগকর্তার সাথে যোগাযোগ কেমন ছিল?',
+                question5: 'আপনি এই নিয়োগকর্তার সাথে আবার কাজ করবেন?',
+                question6: 'আপনি নিয়োগকর্তার পেশাদারিত্ব কীভাবে রেট করবেন?'
+            },
+            te: {
+                mainTitle: 'కార్మిక ప్రతిక్రియ ఫారం',
+                subtitle: 'స్వయంచాలిత ప్రతిక్రియ సేకరణ',
+                infoBox: 'ఈ స్వయంచాలిత వ్యవస్థ మీ ఇటీవలి పని అనుభవం గురించి ప్రతిక్రియ సేకరిస్తుంది.',
+                thankYouTitle: 'ధన్యవాదాలు!',
+                thankYouMsg: 'మీ ప్రతిక్రియ విజయవంతంగా రికార్డ్ చేయబడింది.',
+                backBtn: 'డ్యాష్‌బోర్డ్‌కు తిరిగి వెళ్లండి',
+                submitBtn: 'ప్రతిక్రియను సమర్పించండి',
+                question1: 'మీ మొత్తం పని అనుభవాన్ని మీరు ఎలా రేట్ చేస్తారు?',
+                question2: 'పని వాతావరణం సురక్షితమైనదా మరియు సుఖకరమైనదా?',
+                question3: 'మీరు సమయానికి అన్ని చెల్లింపులను పొందారు?',
+                question4: 'నియోక్తకు సంభాషణ ఎలా ఉంది?',
+                question5: 'మీరు ఈ నియోక్తకు తిరిగి పని చేస్తారా?',
+                question6: 'నియోక్తకు వృత్తిపరతాని ఎలా రేట్ చేస్తారు?'
+            },
+            mr: {
+                mainTitle: 'कामगार प्रतिक्रिया फॉर्म',
+                subtitle: 'स्वयंचालित प्रतिक्रिया संग्रहण',
+                infoBox: 'हा स्वयंचालित प्रणाली तुमच्या अलीकडील काम अनुभवाविषयी प्रतिक्रिया गोळा करतो.',
+                thankYouTitle: 'धन्यवाद!',
+                thankYouMsg: 'तुमची प्रतिक्रिया यशस्वीरित्या रेकॉर्ड केली गेली।',
+                backBtn: 'डॅशबोर्डवर परत या',
+                submitBtn: 'प्रतिक्रिया सबमिट करा',
+                question1: 'तुम आपल्या एकूण कार्य अनुभवाचे मूल्यमापन कसे कराल?',
+                question2: 'काम वातावरण सुरक्षित आणि आरामदायक होते?',
+                question3: 'तुम्हाला सर्व पेमेंट वेळेवर मिळाले?',
+                question4: 'नियोक्ताशी संप्रेषण कसे होते?',
+                question5: 'तुम या नियोक्तासोबत पुन्हा काम कराल?',
+                question6: 'नियोक्ताच्या व्यावसायिकताचे मूल्यमापन कसे कराल?'
+            },
+            ta: {
+                mainTitle: 'தொழிலாளி கருத்து வடிவம்',
+                subtitle: 'தானியங்கி கருத்து சংগ்రহம்',
+                infoBox: 'இந்த தானியங்கி முறை உங்களின் சமீபத்திய பணி அனுபவம் பற்றிய கருத்தைச் சংகரிக்கிறது.',
+                thankYouTitle: 'நன்றி!',
+                thankYouMsg: 'உங்கள் கருத்து வெற்றிகரமாக பதிவு செய்யப்பட்டுள்ளது.',
+                backBtn: 'ড্যাশবোর்டுக்கு திரும்பவும்',
+                submitBtn: 'கருத்தை சமர்ப்பிக்கவும்',
+                question1: 'உங்கள் ஒட்டுமொத்த பணி அனுபவத்தை நீங்கள் எப்படி மதிப்பிடுவீர்கள்?',
+                question2: 'பணி சூழல் பாதுகாப்பாகவும் வசதியாகவும் இருந்ததா?',
+                question3: 'நீங்கள் சரியான நேரத்தில் அனைத்து பணி பெற்றீர்களா?',
+                question4: 'नियोग்கர्तாவுடன் যোগাযোग எப்படி இருந்தது?',
+                question5: 'நீங்கள் இந்த নিয়োகர்তாவுடன் மீண்டும் பணி செய்வீர்களா?',
+                question6: 'নিয়োकর्তাවின் পেশাদारிता நீங்கள் எப்படி मதिप్పidు వీর్కள?'
+            },
+            ur: {
+                mainTitle: 'مزدور فیڈ بیک فارم',
+                subtitle: 'خودکار رائے جمع کرنا',
+                infoBox: 'یہ خودکار نظام آپ کے حالیہ کام کے تجربے کے بارے میں رائے جمع کرتا ہے۔',
+                thankYouTitle: 'شکریہ!',
+                thankYouMsg: 'آپ کی رائے کامیابی سے ریکارڈ کر دی گئی۔',
+                backBtn: 'ڈیش بورڈ پر واپس جائیں',
+                submitBtn: 'رائے جمع کریں',
+                question1: 'آپ اپنے مجموعی کام کے تجربے کو کیسے درجہ دیں گے?',
+                question2: 'کیا کام کی فضا محفوظ اور آرام دہ تھی?',
+                question3: 'کیا آپ کو تمام ادائیگیاں بروقت ملیں?',
+                question4: 'نیازکار کے ساتھ رابطہ کیسا تھا?',
+                question5: 'کیا آپ اس نیازکار کے ساتھ دوبارہ کام کریں گے?',
+                question6: 'آپ نیازکار کی حرفے داری کو کیسے درجہ دیں گے?'
+            },
+            gu: {
+                mainTitle: 'કર્મચારી પ્રતિક્રિયા ફોર્મ',
+                subtitle: 'સ્વચાલિત પ્રતિક્રિયા સંગ્રહ',
+                infoBox: 'આ સ્વચાલિત વ્યવસ્થા તમારાં તાજેતરના કાર્ય અનુભવ વિશે પ્રતિક્રિયા એકત્ર કરે છે.',
+                thankYouTitle: 'આભાર!',
+                thankYouMsg: 'તમારી પ્રતિક્રિયા સફળતાપૂર્વક રેકર્ડ કરવામાં આવી હતી.',
+                backBtn: 'ડેશબોર્ડ પર પાછા ફરો',
+                submitBtn: 'પ્રતિક્રિયા સબમિટ કરો',
+                question1: 'તમે તમારાં સમગ્ર કાર્ય અનુભવને કેવી રીતે રેટ કરશો?',
+                question2: 'શું કાર્ય વાતાવરણ સુરક્ષિત અને આરામદાયક હતું?',
+                question3: 'શું તમે સમયસર તમામ ચુકવણી મળી?',
+                question4: 'નિયોક્તા સાથે કોમ્યુનિકેશન કેવી હતી?',
+                question5: 'શું તમે આ નિયોક્તા સાથે ફરી કામ કરશો?',
+                question6: 'નિયોક્તાની વ્યાવસાયિકતા તમે કેવી રીતે રેટ કરશો?'
+            },
+            kn: {
+                mainTitle: 'ಕಾರ್ಮಿಕ ಪ್ರತಿಕ್ರಿಯೆ ಫಾರ್ಮ್',
+                subtitle: 'ಸ್ವಯಂಚಾಲಿತ ಪ್ರತಿಕ್ರಿಯೆ ಸಂಗ್ರಹ',
+                infoBox: 'ಈ ಸ್ವಯಂಚಾಲಿತ ವ್ಯವಸ್ಥೆಯು ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಕೆಲಸದ ಅನುಭವದ ಬಗ್ಗೆ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಸಂಗ್ರಹಿಸುತ್ತದೆ.',
+                thankYouTitle: 'ಧನ್ಯವಾದ!',
+                thankYouMsg: 'ನಿಮ್ಮ ಪ್ರತಿಕ್ರಿಯೆ ಯಶಸ್ವಿಯಾಗಿ ರೆಕಾರ್ಡ್ ಮಾಡಲಾಗಿದೆ.',
+                backBtn: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ ಹಿಂತಿರುಗಿ',
+                submitBtn: 'ಪ್ರತಿಕ್ರಿಯೆ ಸಲ್ಲಿಸಿ',
+                question1: 'ನೀವು ಒಟ್ಟಾರೆ ಕೆಲಸದ ಅನುಭವವನ್ನು ಹೇಗೆ ರೇಟ್ ಮಾಡುತ್ತೀರಿ?',
+                question2: 'ಕೆಲಸದ ಪರಿವೇಶನೆ ಸುರಕ್ಷಿತ ಮತ್ತು ಆರಾಮದಾಯಕವಾಗಿತ್ತು?',
+                question3: 'ನೀವು ಸಮಯಕ್ಕೆ ಎಲ್ಲಾ ಪಾವತಿಗಳನ್ನು ಪಡೆದಿರಿ?',
+                question4: 'ನಿಯೋಜಕನೊಂದಿಗೆ ಸಂವಹನ ಹೇಗಿತ್ತು?',
+                question5: 'ನೀವು ಈ ನಿಯೋಜಕನೊಂದಿಗೆ ಮತ್ತೆ ಕೆಲಸ ಮಾಡುತ್ತೀರಿ?',
+                question6: 'ನಿಯೋಜಕನ ವೃತ್ತಿವಾಗಿತನ್ನು ನೀವು ಹೇಗೆ ರೇಟ್ ಮಾಡುತ್ತೀರಿ?'
+            },
+            or: {
+                mainTitle: 'କର୍ମୀଙ୍କ ମତାମତ ଫର୍ମ',
+                subtitle: 'ସ୍ଵୟଂଚାଳିତ ମତାମତ ସଂଗ୍ରହ',
+                infoBox: 'ଏହି ସ୍ଵୟଂଚାଳିତ ବ୍ୟବସ୍ଥା ଆପଣାଙ୍କ ସାମପ୍ରତିକ କାମର ଅଭିଜ୍ଞତା ସୋଷେ ମତାମତ ସଂଗ୍ରହ କରେ।',
+                thankYouTitle: 'ଧନ୍ୟବାଦ!',
+                thankYouMsg: 'ଆପଣାଙ୍କ ମତାମତ ସଫଳତାର ସାଥେ ରେକଡ୍ ହୋଇଯାଇଛି।',
+                backBtn: 'ଡାଶବୋର୍ଡକୁ ଫେରନ୍ତୁ',
+                submitBtn: 'ମତାମତ ଜମା ଦିନ୍ତୁ',
+                question1: 'ଆପଣ ଆପଣାର ସମସ୍ତ କାମର ଅଭିଜ୍ଞତାକୁ କିଭାବେ ମୂଲ୍ୟାୟନ କରିବେ?',
+                question2: ' କାମର ପରିଚୟ ସୁରକ୍ଷିତ ଏବଂ ଆରାମଦାୟକ ଥିଲା?',
+                question3: 'ଆପଣ ସମୟ ମତେ ସମସ୍ତ ଦାମ ଦିଶେଁ?',
+                question4: 'ନିୟୋଗ୍ୟଙ୍କ ସାଥେ ଯୋଗାଯୋଗ କିଭାବେ ଥିଲା?',
+                question5: 'ଆପଣ ଏହା ନିୟୋଗ୍ୟଙ୍କ ସାଥେ ଆବାରୋ କାମ କରିବେ?',
+                question6: 'ନିୟୋଗ୍ୟଙ୍କ ବୃତ୍ତିଗତତାକୁ ଆପଣ କିଭାବେ ମୂଲ୍ୟାୟନ କରିବେ?'
+            },
+            ml: {
+                mainTitle: 'തൊഴിലാളി പ്രതികരണ ഫോം',
+                subtitle: 'സ്വയം പ്രവർത്തക പ്രതികരണ ഉപകരണം',
+                infoBox: 'ഈ സ്വയം പ്രവർത്തക വ്യവസ്ഥ നിങ്ങളുടെ സമീപകാല പ്രവൃത്തി അനുഭവത്തെക്കുറിച്ച് പ്രതികരണം സംഗ്രഹിക്കുന്നു.',
+                thankYouTitle: 'നന്ദി!',
+                thankYouMsg: 'നിങ്ങളുടെ പ്രതികരണം വിജയകരമായി രേകോര്‍ഡ് ചെയ്യപ്പെട്ടിരിക്കുന്നു.',
+                backBtn: 'ഡാഷ്‌ബോര്‍ഡിലേക്ക് ഫിരിയുക',
+                submitBtn: 'പ്രതികരണം സമര്‍പ്പിക്കുക',
+                question1: 'നിങ്ങളുടെ മൊത്തം പ്രവൃത്തി അനുഭവത്തെ നിങ്ങൾ എങ്ങനെ മൂല്യനിര്‍ണ്ണയം ചെയ്യും?',
+                question2: 'പ്രവൃത്തി പരിസരം സുരക്ഷിതവും സൗകര്യജനകവുമായിരുന്നോ?',
+                question3: 'നിങ്ങൾ എല്ലാ പേയ്‌മെന്റും സമയത്ത് ലഭിച്ചോ?',
+                question4: 'നിയോജകനുമായുള്ള ആശയവിനിമയം എങ്ങനെയായിരുന്നു?',
+                question5: 'നിങ്ങൾ ഈ നിയോജകനുമായി വീണ്ടും പ്രവർത്തിക്കും?',
+                question6: 'നിയോജകന്റെ പേഷകാരിത്വം നിങ്ങൾ എങ്ങനെ മൂല്യനിര്‍ണ്ണയം ചെയ്യും?'
+            },
+            pa: {
+                mainTitle: 'ਮਜ਼ਦੂਰ ਬਜਾਇਤ ਫਾਰਮ',
+                subtitle: 'ਖੁਦਕਾਸ਼ਤਾ ਬਜਾਇਤ ਸੰਗ੍ਰਹ',
+                infoBox: 'ਇਹ ਖੁਦਕਾਸ਼ਤਾ ਸਿਸਟਮ ਆਪਣੀ ਹਾਲੀ ਕਾਰ ਬੱਧ ਹੋ ਬਾਰੇ ਜਾਣਕਾਰੀ ਕੰਡ ਕੈ ਹੈ।',
+                thankYouTitle: 'ਧੰਨਵਾਦ!',
+                thankYouMsg: 'ਤਹਾਡੀ ਬਜਾਇਤ ਸਫਲਤਾ ਨਾਲ ਰਿਕਾਰਡ ਕੀਤੀ ਗਈ।',
+                backBtn: 'ਡ਼ੈਸ਼ ਬੋਰਡ ਨੂ ਵਾਪਸ',
+                submitBtn: 'ਬਜਾਇਤ ਭੇਜੋ',
+                question1: 'ਤੁਸੀਂ ਆਪਣੀ ਸਮੁਚੀ ਕਾਰ ਤਜਰੁਬੇ ਕੋ ਕਿਵੇ ਦਰਹਾ ਦਿਵਾਂ?',
+                question2: 'ਕੀ ਕਾਰ ਵਾਤਾਵਰਨ ਸਮਰੱਥਾ ਕਰ ਅਤੇ ਅਰਾਮਦਾਇਕ ਹੈ?',
+                question3: 'ਕੀ ਤੁਸੀਂ ਸਭੀ ਭੁਗਤਾਨ ਸਮੇਂ ਪ੍ਰ ਪਿਆ?',
+                question4: 'ਨਿਯਾਹੀ ਨਾਲ ਸੰਚਾਰ ਕਿਵੇ ਸੀ?',
+                question5: 'ਕੀ ਤੁਸੀਂ ਇਸ ਨਿਯਾਹੀ ਨਾਲ ਫਿਰ ਕਾਮ ਕਰਦੇ ਹੋ?',
+                question6: 'ਤੁਸੀਂ ਨਿਯਾਹੀ ਦੀ ਮਣ ਵਰਾਂਤਾ ਕੋ ਕਿਵੇ ਦਰਹਾ ਦਿਵਾਂ?'
+            },
+            as: {
+                mainTitle: 'কর্মী মতামত ফর্ম',
+                subtitle: 'স্বয়ংক্রিয় মতামত সংগ্রহ',
+                infoBox: 'এই স্বয়ংক্রিয় সিস্টেম আপোনাৰ সাম্প্রতিক কাজের অভিজ্ঞতা সম্পর্কে মতামত সংগ্রহ করে।',
+                thankYouTitle: 'ধন্যবাদ!',
+                thankYouMsg: 'আপোনাৰ মতামত সফলভাৱে রেকর্ড করা হৈছে।',
+                backBtn: 'ড্যাশবোর্ডে ফিরুন',
+                submitBtn: 'মতামত জমা দিক',
+                question1: 'আপোনি আপোনাৰ সম্পূর্ণ কাজের অভিজ্ঞতা কেনে মূল্যায়ন কৰিব?',
+                question2: 'কাজের পরিবেশ সুরক্ষিত এবং আরামদায়ক আছিল?',
+                question3: 'আপোনি সব পেমেন্ট সময়মতো পাইছেন?',
+                question4: 'নিয়োগকর্তার সাথে যোগাযোগ কেনে আছিল?',
+                question5: 'আপোনি এই নিয়োগকর্তার সাথে আবার কাজ কৰিব?',
+                question6: 'নিয়োগকর্তার পেশাদারিত্ব আপোনি কেনে মূল্যায়ন কৰিব?'
+            }
+        };
+
+        const workerFeedback = {};
+
+        function changeLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            updateUI(lang);
+        }
+
+        function updateUI(lang) {
+            const data = translations[lang] || translations.en;
+            document.getElementById('mainTitle').textContent = data.mainTitle;
+            document.getElementById('subtitle').textContent = data.subtitle;
+            document.getElementById('infoBox').textContent = data.infoBox;
+            document.getElementById('submitBtn').textContent = data.submitBtn;
+            document.getElementById('thankYouTitle').textContent = data.thankYouTitle;
+            document.getElementById('thankYouMsg').textContent = data.thankYouMsg;
+            document.getElementById('backBtn').textContent = data.backBtn;
+            renderQuestions(lang, data);
+        }
+
+        function renderQuestions(lang, data) {
+            const container = document.getElementById('questionContainer');
+            container.innerHTML = '';
+
+            for (let i = 1; i <= 6; i++) {
+                const question = data[`question${i}`];
+                const div = document.createElement('div');
+                div.className = 'question';
+                div.innerHTML = `
+                    <label>${question}</label>
+                    <div class="rating-input">
+                        <button class="rating-btn" onclick="rateQuestion(${i}, 1, this)">1 ⭐</button>
+                        <button class="rating-btn" onclick="rateQuestion(${i}, 2, this)">2 ⭐</button>
+                        <button class="rating-btn" onclick="rateQuestion(${i}, 3, this)">3 ⭐</button>
+                        <button class="rating-btn" onclick="rateQuestion(${i}, 4, this)">4 ⭐</button>
+                        <button class="rating-btn" onclick="rateQuestion(${i}, 5, this)">5 ⭐</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        function rateQuestion(questionNum, rating, element) {
+            workerFeedback[`q${questionNum}`] = rating;
+            const buttons = element.parentElement.querySelectorAll('.rating-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+            checkFormCompletion();
+        }
+
+        function checkFormCompletion() {
+            let isComplete = true;
+            for (let i = 1; i <= 6; i++) {
+                if (!workerFeedback[`q${i}`]) {
+                    isComplete = false;
+                    break;
+                }
+            }
+            document.getElementById('submitBtn').disabled = !isComplete;
+        }
+
+        function submitFeedback() {
+            const feedback = {
+                answers: workerFeedback,
+                timestamp: new Date().toLocaleString()
+            };
+
+            const allFeedback = JSON.parse(localStorage.getItem('workerFeedback') || '[]');
+            allFeedback.push(feedback);
+            localStorage.setItem('workerFeedback', JSON.stringify(allFeedback));
+
+            document.getElementById('feedbackForm').style.display = 'none';
+            document.getElementById('successMessage').classList.add('show');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+            document.getElementById('langSelector').value = savedLang;
+            updateUI(savedLang);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-en="Available Workers" data-hi="उपलब्ध कामगार">Available Workers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #FFF8E7;
+            color: #4B3621;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            background-color: #FF7F11;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background-color: #6B4226;
+        }
+
+        .language-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .language-selector select {
+            padding: 10px 15px;
+            background-color: #FF7F11;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .language-selector select:hover {
+            background-color: #6B4226;
+        }
+
+        .filter-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4B3621;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 10px;
+            border: 2px solid #4B3621;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            color: #4B3621;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #FF7F11;
+        }
+
+        .filter-btn {
+            background-color: #FF7F11;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            align-self: flex-end;
+            margin-top: auto;
+        }
+
+        .filter-btn:hover {
+            background-color: #6B4226;
+        }
+
+        .workers-section {
+            margin-top: 30px;
+        }
+
+        .workers-section h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #4B3621;
+        }
+
+        #workersGrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .worker-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .worker-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+        }
+
+        .hired-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #FF7F11;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .worker-info {
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #4B3621;
+            min-width: 100px;
+        }
+
+        .info-value {
+            color: #6B4226;
+            text-align: right;
+            flex: 1;
+        }
+
+        .hire-btn {
+            width: 100%;
+            background-color: #FF7F11;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+
+        .hire-btn:hover:not(:disabled) {
+            background-color: #6B4226;
+        }
+
+        .hire-btn:disabled {
+            background-color: #CCCCCC;
+            cursor: not-allowed;
+        }
+
+        .no-workers {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #4B3621;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #4B3621;
+        }
+
+        .modal-section {
+            margin-bottom: 20px;
+        }
+
+        .modal-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #4B3621;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .radio-group input[type="radio"] {
+            cursor: pointer;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #4B3621;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            color: #4B3621;
+            margin-bottom: 10px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #FF7F11;
+        }
+
+        .reminder-box {
+            background-color: #FFF3CD;
+            border-left: 4px solid #FF7F11;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .modal-btn {
+            background-color: #FF7F11;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .modal-btn:hover {
+            background-color: #6B4226;
+        }
+
+        .close-btn {
+            background-color: #CCCCCC;
+            color: #4B3621;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .close-btn:hover {
+            background-color: #999999;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="language-selector">
+        <select id="languageSelect" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="bn">বাংলা</option>
+            <option value="te">తెలుగు</option>
+            <option value="mr">मराठी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="ur">اردو</option>
+            <option value="gu">ગુજરાતી</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="or">ଓଡ଼ିଆ</option>
+            <option value="ml">മലയാളം</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="as">অসমীয়া</option>
+        </select>
+    </div>
+
+    <div class="header">
+        <h1 data-en="Available Workers" data-hi="उपलब्ध कामगार" data-bn="উপলব্ধ কর্মী" data-te="అందుబాటులో ఉన్న కార్మికులు" data-mr="उपलब्ध कामगार" data-ta="கிடைக்கக்கூடிய தொழிலாளிகள்" data-ur="دستیاب مزدور" data-gu="ઉપલબ્ધ કામદાર" data-kn="ಲಭ್ಯವಿರುವ ಕಾರ್ಮಿಕರು" data-or="ଉପଲବ୍ଧ ଶ୍ରମିକ" data-ml="ലഭ്യമായ തൊഴിലാളികൾ" data-pa="ਉਪਲਬ୍ਧ ਕਾਮਿਆ" data-as="উপলব্ধ কর্মী">Available Workers</h1>
+        <button class="back-btn" data-en="Back" data-hi="पीछे की ओर" onclick="goBack()">Back</button>
+    </div>
+
+    <div class="filter-section">
+        <div class="filter-group">
+            <label data-en="Search by Location" data-hi="स्थान द्वारा खोजें" data-bn="অবস্থান অনুযায়ী অনুসন্ধান করুন" data-te="ప్రదేశం ద్వారా శోధించండి" data-mr="स्थानानुसार शोधा" data-ta="இருப்பிடத்தின் அடிப்படையில் தேடுக" data-ur="مقام کے لحاظ سے تلاش کریں" data-gu="સ્થાન દ્વારા શોધો" data-kn="ಸ್ಥಳದ ಆಧಾರದ ಮೇಲೆ ಹುಡುಕಿ" data-or="ଅବସ୍ଥାନ ଅନୁଯାୟୀ ଖୋଜନ୍ତୁ" data-ml="സ്ഥലം അനുസരിച്ച് തിരയുക" data-pa="ਸਥਾਨ ਦੁਆਰਾ ਖੋਜ" data-as="অবস্থান অনুসারে অনুসন্ধান করুন">Search by Location</label>
+            <input type="text" id="locationFilter" placeholder="Enter location">
+        </div>
+        <div class="filter-group">
+            <label data-en="Search by Trade" data-hi="व्यापार द्वारा खोजें" data-bn="পেশা অনুযায়ী অনুসন্ধান করুন" data-te="ట్రేడ్ ద్వారా శోధించండి" data-mr="व्यापाराद्वारा शोधा" data-ta="தொழிலின் அடிப்படையில் தேடுக" data-ur="تجارت کے لحاظ سے تلاش کریں" data-gu="વેપાર દ્વારા શોધો" data-kn="ವ್ಯಾಪಾರದ ಆಧಾರದ ಮೇಲೆ ಹುಡುಕಿ" data-or="ଟ୍ରେଡ ଅନୁଯାୟୀ ଖୋଜନ୍ତୁ" data-ml="വ്യാപാരം അനുസരിച്ച് തിരയുക" data-pa="ਵਪਾਰ ਦੁਆਰਾ ਖੋਜ" data-as="ব্যবসা অনুসারে অনুসন্ধান করুন">Search by Trade</label>
+            <input type="text" id="tradeFilter" placeholder="Enter trade">
+        </div>
+        <div class="filter-group">
+            <label data-en="Search by Language Known" data-hi="ज्ञात भाषा द्वारा खोजें" data-bn="পরিচিত ভাষা অনুযায়ী অনুসন্ধান করুন" data-te="తెలిసిన భాష ద్వారా శోధించండి" data-mr="ज्ञात भाषा द्वारा शोधा" data-ta="அறிந்த மொழியின் அடிப்படையில் தேடுக" data-ur="معلوم زبان کے لحاظ سے تلاش کریں" data-gu="જાણીતી ભાષા દ્વારા શોધો" data-kn="ತಿಳಿದುಕೊಂಡ ಭಾಷೆಯ ಆಧಾರದ ಮೇಲೆ ಹುಡುಕಿ" data-or="ଜ୍ଞାତ ଭାଷା ଅନୁଯାୟୀ ଖୋଜନ୍ତୁ" data-ml="അറിയാവുന്ന ഭാഷ അനുസരിച്ച് തിരയുക" data-pa="ਜਾਣੀ ਗਈ ਭਾਸ਼ਾ ਦੁਆਰਾ ਖੋਜ" data-as="জানা ভাষা অনুসারে অনুসন্ধান করুন">Search by Language Known</label>
+            <input type="text" id="languageFilter" placeholder="Enter language">
+        </div>
+        <div class="filter-group">
+            <label data-en="Max Minimum Wage Per Day" data-hi="प्रति दिन अधिकतम न्यूनतम वेतन" data-bn="প্রতিদিন সর্বোচ্চ ন্যূনতম বেতন" data-te="ప్రతిరోజు గరిష్ట కనిష్ఠ వేతనం" data-mr="प्रतिदिन कमाल किमान वेतन" data-ta="நாளொன்றுக்கு அதிகபட்ச குறைந்தபட்ச ஊதியம்" data-ur="فی دن زیادہ سے زیادہ کم از کم اجرت" data-gu="પ્રતિ દિવસ મહત્તમ ન્યૂનતમ વેતન" data-kn="ದಿನಕ್ಕೆ ಗರಿಷ್ಠ ಕನಿಷ್ಠ ವೇತನ" data-or="ପ୍ରତିଦିନ ସର୍ବାଧିକ ସର୍ବନିମ୍ନ ଦରମା" data-ml="ദിനത്തിന് പരമാവധി കുറഞ്ഞ വേതനം" data-pa="ਪ੍ਰਤਿ ਦਿਨ ਅਧਿਕਤਮ ਨਿਊਨਤਮ ਤਨਖਾਹ" data-as="প্রতিদিন সর্বোচ্চ ন্যূনতম বেতন">Max Minimum Wage Per Day</label>
+            <input type="number" id="maxWageFilter" placeholder="Enter max wage">
+        </div>
+        <button class="filter-btn" data-en="Search" data-hi="खोज" onclick="filterWorkers()">Search</button>
+    </div>
+
+    <div class="workers-section">
+        <div id="workersGrid"></div>
+    </div>
+
+    <!-- Hire Modal -->
+    <div id="hireModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" data-en="Hire Worker" data-hi="कामगार को नियुक्त करें">Hire Worker</div>
+            
+            <div class="modal-section">
+                <div class="modal-label" data-en="Worker Name:" data-hi="कामगार का नाम:">Worker Name:</div>
+                <div id="selectedWorkerName" style="padding: 10px; background-color: #FFF8E7; border-radius: 6px;"></div>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-label" data-en="Purpose:" data-hi="उद्देश्य:">Purpose:</div>
+                <select id="purpose" class="form-input">
+                    <option value="">-- Select --</option>
+                    <option value="personal" data-en="Personal" data-hi="व्यक्तिगत">Personal</option>
+                    <option value="company" data-en="Company/Organisation" data-hi="कंपनी/संगठन">Company/Organisation</option>
+                </select>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-label" data-en="Do you need assistant?" data-hi="क्या आपको सहायक की आवश्यकता है?" data-bn="আপনার সহায়ক প্রয়োজন?" data-te="మీకు సహాయకుడు అవసరమా?" data-mr="तुम्हाला मदतनीस की गरज आहे?" data-ta="உங்களுக்கு உதவியாளர் தேவையா?" data-ur="کیا آپ کو معاون کی ضرورت ہے؟" data-gu="શું તમને સહાયકની જરૂર છે?" data-kn="ನಿಮಗೆ ಸಹಾಯಕ ಬೇಕೇ?" data-or="ଆପଣଙ୍କୁ ସହାୟକ ଆବଶ୍ୟକ?" data-ml="നിങ്ങൾക്ക് ഒരു സഹായകൻ ആവശ്യമുണ്ടോ?" data-pa="ਕੀ ਤੁਸੀਂ ਸਹਾਇਕ ਦੀ ਜ਼ਰੂਰਤ ਹੋ?" data-as="আপনার সহায়কর প্রয়োজন?">Do you need assistant?</div>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="assistantNeed" value="yes"> Yes
+                    </label>
+                    <label>
+                        <input type="radio" name="assistantNeed" value="maybe"> Maybe
+                    </label>
+                    <label>
+                        <input type="radio" name="assistantNeed" value="no"> No
+                    </label>
+                </div>
+            </div>
+
+            <div id="assistantCountGroup" class="modal-section hidden">
+                <div class="modal-label" data-en="Number of Assistants:" data-hi="सहायकों की संख्या:">Number of Assistants:</div>
+                <input type="number" id="assistantCount" class="form-input" min="1" placeholder="Enter number">
+            </div>
+
+            <div id="reminderGroup" class="modal-section hidden">
+                <div class="reminder-box" data-en="📞 REMINDER: When you call the worker, ask them: 'Will the assistant fees be charged separately from the worker fee or combined?'" data-hi="📞 याद रखें: जब आप कामगार को कॉल करें, तो उनसे पूछें: 'क्या सहायक शुल्क कामगार शुल्क से अलग होगा या संयुक्त?'" data-bn="📞 স্মরণ রাখুন: যখন আপনি কর্মীকে কল করবেন, তাদের জিজ্ঞাসা করুন: 'সহায়ক ফি কর্মচারী ফি থেকে আলাদা হবে নাকি একত্রিত?' " data-te="📞 గుర్తుంచుకోండి: మీరు కార్మికుడిని పిలిచినప్పుడు, వారిని అడగండి: 'సహాయక ఫీ కార్మిక ఫీ నుండి విడిగా వేయబడుతుందా లేదా కలిసి ఉంటుందా?'" data-mr="📞 लक्षात ठेवा: जेव्हा तुम कामगारला कॉल कराल, तर त्यांना विचारा: 'सहायक शुल्क कामगार शुल्कापासून वेगळे असेल की एकत्रित?'" data-ta="📞 நினைவில் கொள்ளுங்கள்: நீங்கள் தொழிலாளிக்கு தொலைபேசி செய்யும்போது, அவர்களை கேளுங்கள்: 'உதவியாளர் கட்டணம் தொழிலாளி கட்டணத்திலிருந்து தனித்தனியாக விதிக்கப்படுமா அல்லது ஒன்றாக?'" data-ur="📞 یاد رکھیں: جب آپ کارکن کو کال کریں، ان سے پوچھیں: 'کیا معاون فیس کارکن فیس سے الگ الگ لی جائے گی یا ملی ہوگی?'" data-gu="📞 યાદ રાખો: જ્યારે તમે કામદારને કૉલ કરો, તો તેમને પૂછો: 'શું સહાયક ફી કામદાર ફી પાસેથી અલગ હશે અથવા સંયુક્ત?'" data-kn="📞 ನೆನಪಿಡಿ: ನೀವು ಕಾರ್ಮಿಕನನ್ನು ಕರೆದಾಗ, ಅವರನ್ನು ಕೇಳಿ: 'ಸಹಾಯಕ ಫೀ ಕಾರ್ಮಿಕ ಫೀಯಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿ ವಿಧಿಸಲಾಗುತ್ತದೆಯೇ ಅಥವಾ ಸಂಯೋಜಿತ?' " data-or="📞 ମନେ ରଖନ୍ତୁ: ଯେତେବେଳେ ଆପଣ ଶ୍ରମିକଙ୍କୁ ଡାକିବେ, ସେମାନଙ୍କୁ ପଚାଇ: 'ସହାୟକ ଫି ଶ୍ରମିକ ଫି ଠାରୁ ଅଲଗା ହେବ କିମ୍ବା ମିଳିତ?'" data-ml="📞 ഓർക്കുക: നിങ്ങൾ തൊഴിലാളിയെ വിളിക്കുമ്പോൾ, അവരോട് ചോദിക്കുക: 'സഹായകൻ ഫി തൊഴിലാളി ഫീയിൽ നിന്ന് വെവ്വേറെയായി ഉണ്ടാകുമോ അതോ ഒന്നിച്ച് ഉണ്ടാകുമോ?'" data-pa="📞 یاد رکھو: جب تم کارکن کو کال کرو، تو انہیں پوچھو: 'کیا مددگار فیس کارکن فیس سے علیحدہ ہوگی یا اکٹھی?'" data-as="📞 মনে রাখুন: যখন আপনি কর্মচারীকে কল করবেন, তাদের জিজ্ঞাসা করুন: 'সহায়ক ফি কর্মচারী ফি থেকে আলাদা হবে নাকি একসাথে?'">📞 REMINDER: When you call the worker, ask them...</div>
+            </div>
+
+            <button class="modal-btn" data-en="Proceed to Pay" data-hi="भुगतान करने के लिए आगे बढ़ें" onclick="processPayment()">Proceed to Pay</button>
+            <button class="close-btn" data-en="Close" data-hi="बंद करें" onclick="closeHireModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        let workers = [];
+        let currentLanguage = 'en';
+
+        function initializeSampleWorkers() {
+            const sampleWorkers = [
+                {
+                    id: 1,
+                    nameEn: "Rajesh Kumar",
+                    nameHi: "राजेश कुमार",
+                    nameBn: "রাজেশ কুমার",
+                    nameTe: "రాజేష్ కుమార్",
+                    nameMr: "राजेश कुमार",
+                    nameTa: "ராஜேஷ் குமார்",
+                    nameUr: "راجیش کومار",
+                    nameGu: "રાજેશ કુમાર",
+                    nameKn: "ರಾಜೇಶ ಕುಮಾರ",
+                    nameOr: "ରାଜେଶ କୁମାର",
+                    nameMl: "രാജേഷ് കുമാർ",
+                    namePa: "ਰਾਜੇਸ਼ ਕੁਮਾਰ",
+                    nameAs: "রাজেশ কুমার",
+                    age: 35,
+                    contact: "9876543210",
+                    gender: "Male",
+                    trades: ["Plumbing", "Electrical"],
+                    wages: 500,
+                    languages: ["Hindi", "English"],
+                    area: "Delhi",
+                    phone: "9876543210",
+                    canAssistant: true
+                },
+                {
+                    id: 2,
+                    nameEn: "Priya Singh",
+                    nameHi: "प्रिया सिंह",
+                    nameBn: "প্রিয়া সিংহ",
+                    nameTe: "ప్రియా సింగ్",
+                    nameMr: "प्रिया सिंह",
+                    nameTa: "பிரியா சிங்",
+                    nameUr: "پریا سنگھ",
+                    nameGu: "પ્રિયા સિંગ",
+                    nameKn: "ಪ್ರಿಯಾ ಸಿಂಗ್",
+                    nameOr: "ପ୍ରିୟା ସିଂ",
+                    nameMl: "പ്രിയ സിംഗ്",
+                    namePa: "ਪ੍ਰਿਆ ਸਿੰਘ",
+                    nameAs: "প्রিয়া সিং",
+                    age: 28,
+                    contact: "9123456789",
+                    gender: "Female",
+                    trades: ["Cleaning", "Cooking"],
+                    wages: 400,
+                    languages: ["Hindi", "English", "Punjabi"],
+                    area: "Bangalore",
+                    phone: "9123456789",
+                    canAssistant: false
+                },
+                {
+                    id: 3,
+                    nameEn: "Amit Patel",
+                    nameHi: "अमित पटेल",
+                    nameBn: "অমিত পাটেল",
+                    nameTe: "అమిత్ పటేల్",
+                    nameMr: "अमित पाटील",
+                    nameTa: "அமித் பாடல்",
+                    nameUr: "امت پاتل",
+                    nameGu: "અમિત પટેલ",
+                    nameKn: "ಅಮಿತ್ ಪಾಟೆಲ್",
+                    nameOr: "ଅମିତ ପାଟେଲ",
+                    nameMl: "അമിത് പാറ്റേൽ",
+                    namePa: "ਅਮਿਤ ਪਾਟੀਲ",
+                    nameAs: "অমিত পাটেল",
+                    age: 42,
+                    contact: "9987654321",
+                    gender: "Male",
+                    trades: ["Construction", "Carpentry"],
+                    wages: 600,
+                    languages: ["Gujarati", "Hindi"],
+                    area: "Mumbai",
+                    phone: "9987654321",
+                    canAssistant: true
+                },
+                {
+                    id: 4,
+                    nameEn: "Deepa Nair",
+                    nameHi: "दीपा नायर",
+                    nameBn: "দীপা নায়ার",
+                    nameTe: "దీపా నాయర్",
+                    nameMr: "दीपा नायर",
+                    nameTa: "தீபா நாயர்",
+                    nameUr: "دیپا نائیر",
+                    nameGu: "દીપા નાયર",
+                    nameKn: "ದೀಪಾ ನಾಯರ್",
+                    nameOr: "ଦୀପା ନାୟର",
+                    nameMl: "ദീപ നായര്",
+                    namePa: "ਦੀਪਾ ਨਾਇਰ",
+                    nameAs: "দীপা নায়র",
+                    age: 31,
+                    contact: "8765432109",
+                    gender: "Female",
+                    trades: ["Gardening", "Landscaping"],
+                    wages: 350,
+                    languages: ["Malayalam", "English"],
+                    area: "Kochi",
+                    phone: "8765432109",
+                    canAssistant: false
+                },
+                {
+                    id: 5,
+                    nameEn: "Vikram Rao",
+                    nameHi: "विक्रम राव",
+                    nameBn: "বিক্রম রাও",
+                    nameTe: "విక్రమ్ రావు",
+                    nameMr: "विक्रम राव",
+                    nameTa: "விக்ரம் ராவ்",
+                    nameUr: "وکرم راؤ",
+                    nameGu: "વિક્રમ રાવ",
+                    nameKn: "ವಿಕ್ರಮ್ ರಾವ್",
+                    nameOr: "ବିକ୍ରମ ରାଓ",
+                    nameMl: "വിക്രം റാവു",
+                    namePa: "ਵਿਕ੍ਰਮ ਰਾਉ",
+                    nameAs: "বিক্রম রাও",
+                    age: 38,
+                    contact: "8123456789",
+                    gender: "Male",
+                    trades: ["Painting", "Decoration"],
+                    wages: 450,
+                    languages: ["Telugu", "Hindi", "English"],
+                    area: "Hyderabad",
+                    phone: "8123456789",
+                    canAssistant: true
+                },
+                {
+                    id: 6,
+                    nameEn: "Meera Gupta",
+                    nameHi: "मीरा गुप्ता",
+                    nameBn: "মীরা গুপ্তা",
+                    nameTe: "మీరా గుప్తా",
+                    nameMr: "मीरा गुप्ता",
+                    nameTa: "மீரா குப்தா",
+                    nameUr: "میرا گپتا",
+                    nameGu: "મીરા ગુપ્તા",
+                    nameKn: "ಮೀರಾ ಗುಪ್ತಾ",
+                    nameOr: "ମୀରା ଗୁପ୍ତା",
+                    nameMl: "മീരാ ഗുപ്ത",
+                    namePa: "ਮੀਰਾ ਗੁਪਤਾ",
+                    nameAs: "મીરા ગુપ્તા",
+                    age: 26,
+                    contact: "7654321098",
+                    gender: "Female",
+                    trades: ["Tailoring", "Stitching"],
+                    wages: 300,
+                    languages: ["Hindi", "English"],
+                    area: "Lucknow",
+                    phone: "7654321098",
+                    canAssistant: false
+                },
+                {
+                    id: 7,
+                    nameEn: "Suresh Sharma",
+                    nameHi: "सुरेश शर्मा",
+                    nameBn: "সুরেশ শর্মা",
+                    nameTe: "సురేష్ శర్మ",
+                    nameMr: "सुरेश शर्मा",
+                    nameTa: "சுரேஷ் சர்மா",
+                    nameUr: "سریش شرما",
+                    nameGu: "સુરેશ શર્મા",
+                    nameKn: "ಸುರೇಶ್ ಶರ್ಮ",
+                    nameOr: "ସୁରେଶ ଶର୍ମା",
+                    nameMl: "സുരേശ് ശര്മ",
+                    namePa: "ਸੁਰੇਸ਼ ਸ਼ਰਮਾ",
+                    nameAs: "সুরেশ শর्मा",
+                    age: 45,
+                    contact: "7123456789",
+                    gender: "Male",
+                    trades: ["Welding", "Fabrication"],
+                    wages: 700,
+                    languages: ["Marathi", "Hindi"],
+                    area: "Pune",
+                    phone: "7123456789",
+                    canAssistant: true
+                },
+                {
+                    id: 8,
+                    nameEn: "Anita Das",
+                    nameHi: "अनीता दास",
+                    nameBn: "অনিতা দাস",
+                    nameTe: "అనిత డాస్",
+                    nameMr: "अनीता दास",
+                    nameTa: "அனிதா தாஸ்",
+                    nameUr: "انیتا داس",
+                    nameGu: "અનીતા દાસ",
+                    nameKn: "ಅನಿತಾ ಡಾಸ್",
+                    nameOr: "ଅନୀତା ଦାସ",
+                    nameMl: "അനിതാ ദാസ്",
+                    namePa: "ਅਨੀਤਾ ਦਾਸ",
+                    nameAs: "অনিতা দাস",
+                    age: 33,
+                    contact: "6543210987",
+                    gender: "Female",
+                    trades: ["Nursing", "Care-giving"],
+                    wages: 550,
+                    languages: ["Bengali", "English", "Hindi"],
+                    area: "Kolkata",
+                    phone: "6543210987",
+                    canAssistant: false
+                }
+            ];
+
+            workers = sampleWorkers;
+            displayWorkers(workers);
+        }
+
+        function displayWorkers(workerList) {
+            const grid = document.getElementById('workersGrid');
+            grid.innerHTML = '';
+
+            if (workerList.length === 0) {
+                grid.innerHTML = '<div class="no-workers" data-en="No workers found" data-hi="कोई कामगार नहीं मिला" data-bn="কোন কর্মী পাওয়া যায়নি" data-te="కార్మికులు కనుగొనబడలేదు" data-mr="कामगार सापडले नाही" data-ta="தொழிலாளிகள் found illai" data-ur="کوئی مزدور نہیں ملا" data-gu="કામદાર મળ્યો નથી" data-kn="ಕಾರ್ಮಿಕರು ಕಂಡುಬಂದಿಲ್ಲ" data-or="କାମଗାର ମିଳିଲା ନାହିଁ" data-ml="തൊഴിലാളികൾ കണ്ടെത്തിയില്ല" data-pa="ਕਾਮਿਆ ਨਹੀਂ ਲੱਭੇ" data-as="কর্মী পাওয়া যায়নি">No workers found</div>';
+                return;
+            }
+
+            let hiredWorkers = JSON.parse(localStorage.getItem('hiredWorkers') || '[]');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            hiredWorkers = hiredWorkers.filter(hired => {
+                const hireDate = new Date(hired.hireDate);
+                hireDate.setHours(0, 0, 0, 0);
+                return hireDate >= today;
+            });
+            localStorage.setItem('hiredWorkers', JSON.stringify(hiredWorkers));
+
+            workerList.forEach(worker => {
+                const hired = hiredWorkers.find(h => h.workerId === worker.id);
+                const card = document.createElement('div');
+                card.className = 'worker-card';
+                
+                const getWorkerName = () => {
+                    const langMap = {
+                        'en': 'nameEn', 'hi': 'nameHi', 'bn': 'nameBn', 'te': 'nameTe',
+                        'mr': 'nameMr', 'ta': 'nameTa', 'ur': 'nameUr', 'gu': 'nameGu',
+                        'kn': 'nameKn', 'or': 'nameOr', 'ml': 'nameMl', 'pa': 'namePa', 'as': 'nameAs'
+                    };
+                    return worker[langMap[currentLanguage]] || worker.nameEn;
+                };
+                
+                let hiredTagHTML = '';
+                if (hired) {
+                    hiredTagHTML = `<div class="hired-tag">✓ ${currentLanguage === 'en' ? 'Hired' : currentLanguage === 'hi' ? 'नियुक्त' : 'Hired'} - ${hired.hireDate}</div>`;
+                }
+
+                card.innerHTML = `
+                    ${hiredTagHTML}
+                    <div class="worker-info">
+                        <span class="info-label" data-en="Name:" data-hi="नाम:">Name:</span>
+                        <div class="info-value">${getWorkerName()}</div>
+                    </div>
+                    <div class="worker-info">
+                        <span class="info-label" data-en="Age:" data-hi="आयु:">Age:</span>
+                        <div class="info-value">${worker.age}</div>
+                    </div>
+                    <div class="worker-info">
+                        <span class="info-label" data-en="Gender:" data-hi="लिंग:">Gender:</span>
+                        <div class="info-value">${worker.gender}</div>
+                    </div>
+                    <div class="worker-info">
+                        <span class="info-label" data-en="Trades:" data-hi="व्यापार:">Trades:</span>
+                        <div class="info-value">${worker.trades.join(', ')}</div>
+                    </div>
+                    <div class="worker-info">
+                        <span class="info-label" data-en="Minimum Wage Per Day:" data-hi="प्रति दिन न्यूनतम वेतन:">Minimum Wage Per Day:</span>
+                        <div class="info-value">₹${worker.wages}</div>
+                    </div>
+                    <div class="worker-info">
+                        <span class="info-label" data-en="Languages:" data-hi="भाषाएँ:">Languages:</span>
+                        <div class="info-value">${worker.languages.join(', ')}</div>
+                    </div>
+                    <div class="worker-info">
+                        <span class="info-label" data-en="Area:" data-hi="क्षेत्र:">Area:</span>
+                        <div class="info-value">${worker.area}</div>
+                    </div>
+                    <div class="worker-info">
+                        <span class="info-label" data-en="Can bring assistant:" data-hi="सहायक ला सकते हैं:">Can bring assistant:</span>
+                        <div class="info-value">${worker.canAssistant ? 'Yes' : 'No'}</div>
+                    </div>
+                    <button class="hire-btn" onclick="openHireModal(${worker.id})" ${hired ? 'disabled' : ''}>Hire Now</button>
+                `;
+                grid.appendChild(card);
+            });
+
+            updateLanguageUI();
+        }
+
+        function filterWorkers() {
+            const location = document.getElementById('locationFilter').value.toLowerCase();
+            const trade = document.getElementById('tradeFilter').value.toLowerCase();
+            const language = document.getElementById('languageFilter').value.toLowerCase();
+            const maxWageInput = document.getElementById('maxWageFilter').value;
+            const maxWage = maxWageInput ? parseInt(maxWageInput) : Infinity;
+
+            const filtered = workers.filter(worker => {
+                const locationMatch = !location || worker.area.toLowerCase().includes(location);
+                const tradeMatch = !trade || worker.trades.some(t => t.toLowerCase().includes(trade));
+                const languageMatch = !language || worker.languages.some(l => l.toLowerCase().includes(language));
+                const wageMatch = worker.wages <= maxWage;
+
+                return locationMatch && tradeMatch && languageMatch && wageMatch;
+            });
+
+            displayWorkers(filtered);
+        }
+
+        function openHireModal(workerId) {
+            const worker = workers.find(w => w.id === workerId);
+            const langMap = {
+                'en': 'nameEn', 'hi': 'nameHi', 'bn': 'nameBn', 'te': 'nameTe',
+                'mr': 'nameMr', 'ta': 'nameTa', 'ur': 'nameUr', 'gu': 'nameGu',
+                'kn': 'nameKn', 'or': 'nameOr', 'ml': 'nameMl', 'pa': 'namePa', 'as': 'nameAs'
+            };
+            document.getElementById('selectedWorkerName').textContent = worker[langMap[currentLanguage]] || worker.nameEn;
+            document.getElementById('hireModal').style.display = 'block';
+            document.getElementById('assistantCountGroup').classList.add('hidden');
+            document.getElementById('reminderGroup').classList.add('hidden');
+
+            document.querySelectorAll('input[name="assistantNeed"]').forEach(radio => {
+                radio.onchange = function() {
+                    if (this.value === 'yes' || this.value === 'maybe') {
+                        document.getElementById('assistantCountGroup').classList.remove('hidden');
+                        document.getElementById('reminderGroup').classList.remove('hidden');
+                    } else {
+                        document.getElementById('assistantCountGroup').classList.add('hidden');
+                        document.getElementById('reminderGroup').classList.add('hidden');
+                    }
+                };
+            });
+        }
+
+        function closeHireModal() {
+            document.getElementById('hireModal').style.display = 'none';
+        }
+
+        function processPayment() {
+            const assistantNeed = document.querySelector('input[name="assistantNeed"]:checked');
+            const purpose = document.getElementById('purpose').value;
+            const assistantCount = document.getElementById('assistantCount').value;
+            const workerNameElement = document.getElementById('selectedWorkerName');
+            const worker = workers.find(w => {
+                const langMap = {
+                    'en': 'nameEn', 'hi': 'nameHi', 'bn': 'nameBn', 'te': 'nameTe',
+                    'mr': 'nameMr', 'ta': 'nameTa', 'ur': 'nameUr', 'gu': 'nameGu',
+                    'kn': 'nameKn', 'or': 'nameOr', 'ml': 'nameMl', 'pa': 'namePa', 'as': 'nameAs'
+                };
+                return w[langMap[currentLanguage]] === workerNameElement.textContent || w.nameEn === workerNameElement.textContent;
+            });
+
+            if (!assistantNeed || !purpose) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            if ((assistantNeed.value === 'yes' || assistantNeed.value === 'maybe') && !assistantCount) {
+                alert('Please enter number of assistants');
+                return;
+            }
+
+            let fee = 0;
+            if (purpose === 'personal') {
+                fee = 20;
+            } else if (purpose === 'company') {
+                if (assistantNeed.value === 'no') {
+                    fee = 10;
+                } else {
+                    fee = 10 * parseInt(assistantCount);
+                }
+            }
+
+            alert(`Security Fee: ₹${fee}\n\nPayment Successful!\n\nWorker Contact: ${worker.phone}\n\nPlease call the worker to finalize the slot and confirm hiring.`);
+            
+            showHiringDateModal(worker);
+            closeHireModal();
+        }
+
+        function showHiringDateModal(worker) {
+            const dateInput = prompt('Enter the date for hiring (YYYY-MM-DD):');
+            
+            if (dateInput) {
+                let hiredWorkers = JSON.parse(localStorage.getItem('hiredWorkers') || '[]');
+                hiredWorkers.push({
+                    workerId: worker.id,
+                    workerName: worker.nameEn,
+                    hireDate: dateInput,
+                    timestamp: new Date().getTime()
+                });
+                localStorage.setItem('hiredWorkers', JSON.stringify(hiredWorkers));
+
+                alert('Hiring confirmed for ' + dateInput + '!');
+                displayWorkers(workers);
+            }
+        }
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('preferredLanguage', lang);
+            updateLanguageUI();
+            displayWorkers(workers);
+        }
+
+        function updateLanguageUI() {
+            document.querySelectorAll('[data-en]').forEach(element => {
+                const text = element.getAttribute(`data-${currentLanguage}`) || element.getAttribute('data-en');
+                if (element.tagName === 'INPUT' || element.tagName === 'SELECT') {
+                    element.placeholder = text;
+                } else if (element.children.length === 0) {
+                    element.textContent = text;
+                }
+            });
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            currentLanguage = localStorage.getItem('preferredLanguage') || 'en';
+            document.getElementById('languageSelect').value = currentLanguage;
+            initializeSampleWorkers();
+            updateLanguageUI();
+        });
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hirer Feedback | ShramSetu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #FFF8E7;
+            color: #4B3621;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .feedback-container {
+            background: #FFF1D6;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #6B4226;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 30px;
+            color: #8B5A3C;
+        }
+        .feedback-section {
+            margin: 25px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            border-left: 4px solid #FF7F11;
+        }
+        .section-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #4B3621;
+            font-size: 16px;
+        }
+        .star-rating {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .star {
+            font-size: 36px;
+            cursor: pointer;
+            color: #ddd;
+            transition: 0.2s;
+        }
+        .star:hover,
+        .star.active {
+            color: #FF7F11;
+            transform: scale(1.2);
+        }
+        .question {
+            margin: 15px 0;
+        }
+        .question label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4B3621;
+        }
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .radio-item {
+            display: flex;
+            align-items: center;
+        }
+        .radio-item input[type="radio"] {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+        .radio-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 400;
+        }
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #FF7F11;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #FF7F11;
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #6B4226;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background: #d4edda;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        .success-message.show {
+            display: block;
+        }
+        .success-message h2 {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+        .success-message p {
+            color: #155724;
+            margin: 0;
+        }
+        .lang-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .lang-selector select {
+            background: #FF7F11;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .lang-selector select:hover {
+            background: #6B4226;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #6B4226;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .back-btn:hover {
+            background: #FF7F11;
+        }
+    </style>
+</head>
+<body>
+    <div class="lang-selector">
+        <select id="langSelector" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="bn">বাংলা</option>
+            <option value="te">తెలుగు</option>
+            <option value="mr">मराठी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="ur">اردو</option>
+            <option value="gu">ગુજરાતી</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="or">ଓଡ଼ିଆ</option>
+            <option value="ml">മലയാളം</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="as">অসমীয়া</option>
+        </select>
+    </div>
+
+    <div class="feedback-container">
+        <h1 id="mainTitle">Hirer Feedback</h1>
+        <div class="subtitle" id="subtitle">Please share your experience with the hired worker</div>
+
+        <div id="feedbackForm">
+            <div class="feedback-section">
+                <div class="section-title" id="ratingTitle">Rate Your Experience</div>
+                <div class="star-rating" id="starRating"></div>
+            </div>
+
+            <div class="feedback-section">
+                <div class="section-title" id="questionsTitle">Feedback Questions</div>
+                <div id="questionContainer"></div>
+            </div>
+
+            <button id="submitBtn" onclick="submitFeedback()" disabled>Submit Feedback</button>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <h2 id="thankYouTitle">Thank You!</h2>
+            <p id="thankYouMsg">Your feedback has been submitted successfully.</p>
+        </div>
+
+        <a href="jobs.html" class="back-btn" id="backBtn">Back to Jobs</a>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                mainTitle: 'Hirer Feedback',
+                subtitle: 'Please share your experience with the hired worker',
+                ratingTitle: 'Rate Your Experience',
+                questionsTitle: 'Feedback Questions',
+                submitBtn: 'Submit Feedback',
+                thankYouTitle: 'Thank You!',
+                thankYouMsg: 'Your feedback has been submitted successfully.',
+                backBtn: 'Back to Jobs',
+                questions: [
+                    'Did you face any issues using our app?',
+                    'How was the worker\'s behavior and professionalism?',
+                    'Did the worker arrive on the agreed date and time?',
+                    'How would you rate the quality of work?',
+                    'Would you hire this worker again?',
+                    'How would you rate our website?',
+                    'Would you recommend us to others?',
+                    'Any additional feedback or comments?'
+                ],
+                questionOptions: [
+                    ['Yes', 'No', 'Neutral'],
+                    ['Excellent', 'Good', 'Poor'],
+                    ['Yes', 'No', 'Neutral'],
+                    ['Excellent', 'Good', 'Poor'],
+                    ['Yes', 'No', 'Neutral'],
+                    ['Excellent', 'Good', 'Poor'],
+                    ['Yes', 'No', 'Neutral'],
+                    null
+                ]
+            },
+            hi: {
+                mainTitle: 'हिरर फीडबैक',
+                subtitle: 'कृपया नियुक्त कार्यकर्ता के साथ अपने अनुभव साझा करें',
+                ratingTitle: 'अपने अनुभव को रेट करें',
+                questionsTitle: 'प्रतिक्रिया प्रश्न',
+                submitBtn: 'प्रतिक्रिया जमा करें',
+                thankYouTitle: 'धन्यवाद!',
+                thankYouMsg: 'आपकी प्रतिक्रिया सफलतापूर्वक जमा कर दी गई है।',
+                backBtn: 'नौकरियों पर वापस जाएं',
+                questions: [
+                    'क्या आपको हमारे ऐप का उपयोग करने में कोई समस्या आई?',
+                    'कार्यकर्ता का व्यवहार और व्यावसायिकता कैसी थी?',
+                    'क्या कार्यकर्ता सहमत तारीख और समय पर आया?',
+                    'आप कार्य की गुणवत्ता को कैसे रेट करेंगे?',
+                    'क्या आप इस कार्यकर्ता को फिर से नियुक्त करेंगे?',
+                    'आप हमारी वेबसाइट को कैसे रेट करेंगे?',
+                    'क्या आप हमें दूसरों को सुझाएंगे?',
+                    'कोई अतिरिक्त प्रतिक्रिया या टिप्पणी?'
+                ],
+                questionOptions: [
+                    ['हाँ', 'नहीं', 'तटस्थ'],
+                    ['उत्कृष्ट', 'अच्छा', 'खराब'],
+                    ['हाँ', 'नहीं', 'तटस्थ'],
+                    ['उत्कृष्ट', 'अच्छा', 'खराब'],
+                    ['हाँ', 'नहीं', 'तटस्थ'],
+                    ['उत्कृष्ट', 'अच्छा', 'खराब'],
+                    ['हाँ', 'नहीं', 'तटस्थ'],
+                    null
+                ]
+            },
+            bn: {
+                mainTitle: 'নিয়োগকর্তা প্রতিক্রিয়া',
+                subtitle: 'নিযুক্ত কর্মীর সাথে আপনার অভিজ্ঞতা শেয়ার করুন',
+                ratingTitle: 'আপনার অভিজ্ঞতা রেট করুন',
+                questionsTitle: 'প্রতিক্রিয়া প্রশ্ন',
+                submitBtn: 'প্রতিক্রিয়া জমা দিন',
+                thankYouTitle: 'ধন্যবাদ!',
+                thankYouMsg: 'আপনার প্রতিক্রিয়া সফলভাবে জমা দেওয়া হয়েছে।',
+                backBtn: 'চাকরিতে ফিরুন',
+                questions: [
+                    'আমাদের অ্যাপ ব্যবহারে কোনো সমস্যা ছিল?',
+                    'কর্মীর আচরণ এবং পেশাদারিত্ব কেমন ছিল?',
+                    'কর্মী সম্মত তারিখ এবং সময়ে এসেছিল?',
+                    'কাজের মান আপনি কীভাবে রেট করবেন?',
+                    'আপনি এই কর্মীকে আবার নিয়োগ করবেন?',
+                    'আমাদের ওয়েবসাইট আপনি কীভাবে রেট করবেন?',
+                    'আপনি আমাদের অন্যদের কাছে সুপারিশ করবেন?',
+                    'কোনো অতিরিক্ত প্রতিক্রিয়া বা মন্তব্য?'
+                ],
+                questionOptions: [
+                    ['হ্যাঁ', 'না', 'নিরপেক্ষ'],
+                    ['চমৎকার', 'ভালো', 'খারাপ'],
+                    ['হ্যাঁ', 'না', 'নিরপেক্ষ'],
+                    ['চমৎকার', 'ভালো', 'খারাপ'],
+                    ['হ্যাঁ', 'না', 'নিরপেক্ষ'],
+                    ['চমৎকার', 'ভালো', 'খারাপ'],
+                    ['হ্যাঁ', 'না', 'নিরপেক্ষ'],
+                    null
+                ]
+            },
+            te: {
+                mainTitle: 'నిమ్న కర్మ సంస్థ ప్రతిక్రియ',
+                subtitle: 'నియోచిత కార్మికుడితో మీ అనుభవం పంచుకోండి',
+                ratingTitle: 'మీ అనుభవాన్ని రేట్ చేయండి',
+                questionsTitle: 'ప్రతిక్రియ ప్రశ్నలు',
+                submitBtn: 'ప్రతిక్రియను సమర్పించండి',
+                thankYouTitle: 'ధన్యవాదాలు!',
+                thankYouMsg: 'మీ ప్రతిక్రియ విజయవంతంగా సమర్పించబడింది.',
+                backBtn: 'ఉద్యోగాలకు తిరిగి వెళ్లండి',
+                questions: [
+                    'మా యాప్‌ను ఉపయోగించడంలో మీకు ఏదైనా సమస్య ఉందా?',
+                    'కార్మికుని ప్రవర్తన మరియు వృత్తిపరతా ఎలా ఉంది?',
+                    'కార్మికుడు సంమతమైన తేదీ మరియు సమయానికి వచ్చారా?',
+                    'కార్యం యొక్క గుణమానాన్ని మీరు ఎలా రేట్ చేస్తారు?',
+                    'మీరు ఈ కార్మికుడిని తిరిగి నియోగం చేస్తారా?',
+                    'మీరు మా వెబ్‌సైట్‌ను ఎలా రేట్ చేస్తారు?',
+                    'మీరు మమ్మల్ని ఇతరులకు సిఫారసు చేస్తారా?',
+                    'ఏదైనా అతిరిక్త ప్రతిక్రియ లేదా వ్యాఖ్యలు?'
+                ],
+                questionOptions: [
+                    ['అవును', 'లేదు', 'తటస్థ'],
+                    ['అద్భుతమైన', 'మంచిది', 'చెడ్డ'],
+                    ['అవును', 'లేదు', 'తటస్థ'],
+                    ['అద్భుతమైన', 'మంచిది', 'చెడ్డ'],
+                    ['అవును', 'లేదు', 'తటస్థ'],
+                    ['అద్భుతమైన', 'మంచిది', 'చెడ్డ'],
+                    ['అవును', 'లేదు', 'తటస్థ'],
+                    null
+                ]
+            },
+            mr: {
+                mainTitle: 'नियोक्ता प्रतिक्रिया',
+                subtitle: 'कृपयानियुक्त कामगारासह आपल्या अनुभवांची माहिती दिली',
+                ratingTitle: 'आपल्या अनुभवाचे मूल्यमापन करा',
+                questionsTitle: 'प्रतिक्रिया प्रश्न',
+                submitBtn: 'प्रतिक्रिया सबमिट करा',
+                thankYouTitle: 'धन्यवाद!',
+                thankYouMsg: 'आपली प्रतिक्रिया यशस्वीरित्या सबमिट केली गेली।',
+                backBtn: 'नोकरीला परत जा',
+                questions: [
+                    'आमचा अॅप वापरताना तुम्हाला कोणत्या समस्येचा सामना करावा लागला?',
+                    'कामगारचे वर्तन आणि व्यावसायिकता कशी होती?',
+                    'कामगार सहमतीच्या तारखा आणि वेळेला आले?',
+                    'कामाची गुणवत्ता आप्प कसे रेट करेल?',
+                    'तुम्ही या कामगारास पुन्हा नियुक्त करेल?',
+                    'तुम्ही आमच्या वेबसाइटला कसे रेट करेल?',
+                    'तुम्ही आमची इतरांना शिफारस करेल?',
+                    'कोणत्या अतिरिक्त प्रतिक्रिया किंवा मतांचा अर्थ?'
+                ],
+                questionOptions: [
+                    ['होय', 'नहीं', 'तटस्थ'],
+                    ['उत्तम', 'अच्छा', 'वाईट'],
+                    ['होय', 'नहीं', 'तटस्थ'],
+                    ['उत्तम', 'अच्छा', 'वाईट'],
+                    ['होय', 'नहीं', 'तटस्थ'],
+                    ['उत्तम', 'अच्छा', 'वाईट'],
+                    ['होय', 'नहीं', 'तटस्थ'],
+                    null
+                ]
+            },
+            ta: {
+                mainTitle: 'சொந்தக்காரர் கருத்து',
+                subtitle: 'பணிமனைப் பணிக்கரனுடன் உங்கள் அனுபவத்தை பகிரவும்',
+                ratingTitle: 'உங்கள் அனுபவம் மதிப்பிடுக',
+                questionsTitle: 'கருத்து கேள்விகள்',
+                submitBtn: 'கருத்தை சமர்ப்பிக்கவும்',
+                thankYouTitle: 'நன்றி!',
+                thankYouMsg: 'உங்கள் கருத்து வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது.',
+                backBtn: 'வேலைக்குத் திரும்பவும்',
+                questions: [
+                    'எங்கள் செயலியைப் பயன்படுத்துவதில் ஏதேனும் சிக்கல் ஏற்பட்டதா?',
+                    'பணிக்கரனின் நடத்தை மற்றும் தொழிலேயான தன்மை எப்படி இருந்தது?',
+                    'பணிக்கரன் ஒப்பந்ததான தேதி மற்றும் நேரத்தில் வந்தாரா?',
+                    'வேலையின் தரத்தை நீங்கள் எப்படி மதிப்பிடுவீர்கள்?',
+                    'நீங்கள் இந்த பணிக்காரனை மீண்டும் பணியமர்த்துவீர்களா?',
+                    'எங்கள் வலைத்தளத்தை நீங்கள் எப்படி மதிப்பிடுவீர்கள்?',
+                    'நீங்கள் எங்களை மற்றவர்களுக்கு பரிந்துரைப்பீர்களா?',
+                    'ஏதேனும் கூடுதல் கருத்து அல்லது கருத்து?'
+                ],
+                questionOptions: [
+                    ['ஆம்', 'இல்லை', 'நடுநிலை'],
+                    ['சிறந்தது', 'நல்லது', 'மோசமான'],
+                    ['ஆம்', 'இல்லை', 'நடுநிலை'],
+                    ['சிறந்தது', 'நல்லது', 'மோசமான'],
+                    ['ஆம்', 'இல்லை', 'நடுநிலை'],
+                    ['சிறந்தது', 'நல்லது', 'மோசமான'],
+                    ['ஆம்', 'இல்லை', 'நடுநிலை'],
+                    null
+                ]
+            },
+            ur: {
+                mainTitle: 'مستخدم کاری کی آراء',
+                subtitle: 'براہ کرم مستخدم شدہ کارکن کے ساتھ اپنا تجربہ شیئر کریں',
+                ratingTitle: 'اپنے تجربے کو شمار کریں',
+                questionsTitle: 'رائے سوالات',
+                submitBtn: 'رائے جمع کریں',
+                thankYouTitle: 'شکریہ!',
+                thankYouMsg: 'آپ کی رائے کامیابی سے جمع کر دی گئی۔',
+                backBtn: 'ملازمتوں پر واپس جائیں',
+                questions: [
+                    'کیا آپ کو ہماری ایپ استعمال کرنے میں کوئی مسئلہ آیا?',
+                    'کارکن کا رویہ اور پیشہ ورانہ پن کیسا تھا?',
+                    'کیا کارکن متفق تاریخ اور وقت پر آیا?',
+                    'آپ کام کی معیار کو کیسے شمار کریں گے?',
+                    'کیا آپ اس کارکن کو دوبارہ ملازم کریں گے?',
+                    'آپ ہماری ویب سائٹ کو کیسے شمار کریں گے?',
+                    'کیا آپ ہمیں دوسروں کو تجویز کریں گے?',
+                    'کوئی اضافی رائے یا تبصرہ?'
+                ],
+                questionOptions: [
+                    ['جی', 'نہیں', 'غیر جانبدار'],
+                    ['بہترین', 'اچھا', 'برا'],
+                    ['جی', 'نہیں', 'غیر جانبدار'],
+                    ['بہترین', 'اچھا', 'برا'],
+                    ['جی', 'نہیں', 'غیر جانبدار'],
+                    ['بہترین', 'اچھا', 'برا'],
+                    ['جی', 'نہیں', 'غیر جانبدار'],
+                    null
+                ]
+            },
+            gu: {
+                mainTitle: 'નિયોક્તા પ્રતિક્રિયા',
+                subtitle: 'કૃપયા નિયુક્ત કામદારની સાથે તમારો અનુભવ શેર કરો',
+                ratingTitle: 'તમારા અનુભવનું મૂલ્યાંકન કરો',
+                questionsTitle: 'પ્રતિક્રિયા પ્રશ્નો',
+                submitBtn: 'પ્રતિક્રિયા સબમિટ કરો',
+                thankYouTitle: 'આભાર!',
+                thankYouMsg: 'તમારી પ્રતિક્રિયા સફળતાપૂર્વક સબમિટ થઈ ગઈ.',
+                backBtn: 'નોકરીઓ પર વાપસ',
+                questions: [
+                    'શું તમને આપણી ઍપ ઉપયોગ કરવામાં કોઈ સમસ્યા આવી?',
+                    'કામદારનો વર્તન અને વ્યાવસાયિકતા કેવી હતી?',
+                    'શું કામદાર સમમત તારીખ અને સમયે આવ્યો?',
+                    'તમે કાર્યની ગુણવત્તાને કેવી રીતે મૂલ્યાંકન કરશો?',
+                    'શું તમે આ કામદારને ફરીથી નિયુક્ત કરશો?',
+                    'તમે આપણી વેબસાઇટને કેવી રીતે મૂલ્યાંકન કરશો?',
+                    'શું તમે અમને અન્યને ભલામણ કરશો?',
+                    'કોઈ વધારાની પ્રતિક્રિયા અથવા ટીપ્પણી?'
+                ],
+                questionOptions: [
+                    ['હા', 'ના', 'તટસ્થ'],
+                    ['શ્રેષ્ઠ', 'સારું', 'ખરાબ'],
+                    ['હા', 'ના', 'તટસ્થ'],
+                    ['શ્રેષ્ઠ', 'સારું', 'ખરાબ'],
+                    ['હા', 'ના', 'તટસ્થ'],
+                    ['શ્રેષ્ઠ', 'સારું', 'ખરાબ'],
+                    ['હા', 'ના', 'તટસ્થ'],
+                    null
+                ]
+            },
+            kn: {
+                mainTitle: 'ನೆಲೆ ನೆಚುವನು',
+                subtitle: 'ದಯವಿಟ್ಟು ನಿಯುಕ್ತ ಕೆಲಸಗಾರನೊಂದಿಗಿನ ನಿಮ್ಮ ಅನುಭವವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ',
+                ratingTitle: 'ನಿಮ್ಮ ಅನುಭವವನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಿ',
+                questionsTitle: 'ಪ್ರತಿಕ್ರಿಯೆ ಪ್ರಶ್ನೆಗಳು',
+                submitBtn: 'ಪ್ರತಿಕ್ರಿಯೆ ಸಲ್ಲಿಸಿ',
+                thankYouTitle: 'ಧನ್ಯವಾದ!',
+                thankYouMsg: 'ನಿಮ್ಮ ಪ್ರತಿಕ್ರಿಯೆ ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ.',
+                backBtn: 'ಉದ್ಯೋಗಗಳಿಗೆ ಹಿಂತಿರುಗಿ',
+                questions: [
+                    'ನಮ್ಮ ಅ್ಯಾಪ್ ಬಳಸುವಾಗ ನೀವು ಯಾವುದೇ ಸಮಸ್ಯೆಯನ್ನು ಎದುರಿಸಿದ್ದೀರಾ?',
+                    'ಕೆಲಸಗಾರನ ನಡವಳಿಕೆ ಮತ್ತು ವೃತ್ತಿವಾಗಿ ಕೆಲಸ ಹೇಗಿತ್ತು?',
+                    'ಕೆಲಸಗಾರ ಒಪ್ಪಿಕೊಂಡ ದಿನಾಂಕ ಮತ್ತು ಸಮಯಕ್ಕೆ ಬಂದರು?',
+                    'ಕಾಯ ನ ಗುಣಮಾನವನ್ನು ನೀವು ಹೇಗೆ ಮೌಲ್ಯಮಾಪನ ಮಾಡುತ್ತೀರಿ?',
+                    'ನೀವು ಈ ಕೆಲಸಗಾರನನ್ನು ಮತ್ತೆ ನಿಯುಕ್ತ ಮಾಡುವಿರಾ?',
+                    'ನೀವು ನಮ್ಮ ವೆಬ್‌ಸೈಟ್ ಅನ್ನು ಹೇಗೆ ಮೌಲ್ಯಮಾಪನ ಮಾಡುತ್ತೀರಿ?',
+                    'ನೀವು ನಮ್ಮನ್ನು ಇತರರಿಗೆ ಶಿಫಾರಸು ಮಾಡುವಿರಾ?',
+                    'ಯಾವುದೇ ಹೆಚ್ಚುವರಿ ಪ್ರತಿಕ್ರಿಯೆ ಅಥವಾ ಅಭಿಪ್ರಾಯ?'
+                ],
+                questionOptions: [
+                    ['ಹೌದು', 'ಇಲ್ಲ', 'ತಟಸ್ಥ'],
+                    ['ಶ್ರೇಷ್ಠ', 'ಚೆನ್ನಾಗಿ', 'ಕೆಟ್ಟ'],
+                    ['ಹೌದು', 'ಇಲ್ಲ', 'ತಟಸ್ಥ'],
+                    ['ಶ್ರೇಷ್ಠ', 'ಚೆನ್ನಾಗಿ', 'ಕೆಟ್ಟ'],
+                    ['ಹೌದು', 'ಇಲ್ಲ', 'ತಟಸ್ಥ'],
+                    ['ಶ್ರೇಷ್ಠ', 'ಚೆನ್ನಾಗಿ', 'ಕೆಟ್ಟ'],
+                    ['ಹೌದು', 'ಇಲ್ಲ', 'ತಟಸ್ಥ'],
+                    null
+                ]
+            },
+            or: {
+                mainTitle: 'ନିଯୋଗକର୍ତ୍ତା ମନ୍ତବ୍ୟ',
+                subtitle: 'ଦୟବାକଷ୍ଟ୍ରେ ନିଯୋଜିତ କର୍ମକର୍ତ୍ତାଙ୍କ ସହ ଆପଣାର ଅଭିଜ୍ଞତା ଭାଗ କରନ୍ତୁ',
+                ratingTitle: 'ଆପଣାର ଅଭିଜ୍ଞତା ମୂଲ୍ୟାୟନ କରନ୍ତୁ',
+                questionsTitle: 'ମନ୍ତବ୍ୟ ପ୍ରଶ୍ନ',
+                submitBtn: 'ମନ୍ତବ୍ୟ ଜମା ଦିନ୍ତୁ',
+                thankYouTitle: 'ଧନ୍ୟବାଦ!',
+                thankYouMsg: 'ଆପଣାର ମନ୍ତବ୍ୟ ସଫଳତାର ସହିତ ଜମା ଦିଆଯାଇଛି।',
+                backBtn: 'ଚାକିରିକୁ ଫେରନ୍ତୁ',
+                questions: [
+                    'ଆମର ଅ୍ଯାପ୍ ବ୍ୟବହାର କରିବା ସମୟରେ ଆପଣ କୌଣସି ସମସ୍ୟାର ସମ୍ମୁଖୀନ ହୋଇଥିଲେ?',
+                    'କର୍ମକର୍ତ୍ତାଙ୍କ ଆଚରଣ ଓ ପେଶାଦାରିତ୍ୱ କେମିତି ଥିଲା?',
+                    'କର୍ମକର୍ତ୍ତା ସମ୍ମତ ତାରିଖ ଓ ସମୟରେ ଆସିଥିଲେ?',
+                    'ଆପଣ ସେମାନଙ୍କ କାର୍ଯ୍ୟର ମାନକୁ ଭଳିଘଳି ମୂଲ୍ୟାୟନ ଗଛନ୍ତୁ?',
+                    'ଆପଣ ଏହି କର୍ମକର୍ତ୍ତାଙ୍କୁ ଦୋବାରା ନିଯୋଜିତ କରିବେ?',
+                    'ଆପଣ ଆମର ୱେବସାଇଟକୁ ଭଳିଘଳି ମୂଲ୍ୟାୟନ ଗଛନ୍ତୁ?',
+                    'ଆପଣ ଆମକୁ ଅନ୍ୟମାନଙ୍କ ନିକଟରେ ସୁପାରିଶ କରିବେ?',
+                    'କୌଣସି ଅତିରିକ୍ତ ମନ୍ତବ୍ୟ ବା ଟିପ୍ପଣୀ?'
+                ],
+                questionOptions: [
+                    ['ହେ', 'ନାହିଁ', 'ନିରପେକ୍ଷ'],
+                    ['ଶ୍ରେଷ୍ଠ', 'ଚଲେ', 'ଖରାପ'],
+                    ['ହେ', 'ନାହିଁ', 'ନିରପେକ୍ଷ'],
+                    ['ଶ୍ରେଷ୍ଠ', 'ଚଲେ', 'ଖରାପ'],
+                    ['ହେ', 'ନାହିଁ', 'ନିରପେକ୍ଷ'],
+                    ['ଶ୍ରେଷ୍ଠ', 'ଚଲେ', 'ଖରାପ'],
+                    ['ହେ', 'ନାହିଁ', 'ନିରପେକ୍ଷ'],
+                    null
+                ]
+            },
+            ml: {
+                mainTitle: 'നിയോഗകര്‍ത്താ പ്രതികരണം',
+                subtitle: 'നിയോഗിച്ച തൊഴിലാളിയുമായി നിങ്ങളുടെ അനുഭവം പങ്കിടുക',
+                ratingTitle: 'നിങ്ങളുടെ അനുഭവം റേറ്റ് ചെയ്യുക',
+                questionsTitle: 'മതിപ്പുകള്‍ ചോദ്യങ്ങള്‍',
+                submitBtn: 'പ്രതികരണം സമര്‍പ്പിക്കുക',
+                thankYouTitle: 'നന്ദി!',
+                thankYouMsg: 'നിങ്ങളുടെ പ്രതികരണം വിജയകരമായി സമര്‍പ്പിച്ചിരിക്കുന്നു.',
+                backBtn: 'ജോലികളിലേക്ക് ফിരുക',
+                questions: [
+                    'ഞങ്ങളുടെ ആപ്പ് ഉപയോഗിക്കുമ്പോൾ നിങ്ങളെ എന്തെങ്കിലും പ്രശ്നം നേരിട്ടോ?',
+                    'തൊഴിലാളിയുടെ പെരുമാറ്റവും പ്രൊഫെഷനലിസവും എങ്ങനെയായിരുന്നു?',
+                    'തൊഴിലാളി സമ്മതിച്ച തീയതിയിലും സമയത്തിലും വന്നോ?',
+                    'പ്രവൃത്തിയുടെ ഗുണനിലവാരം നിങ്ങൾ എങ്ങനെ റേറ്റ് ചെയ്യും?',
+                    'നിങ്ങൾ ഈ തൊഴിലാളിയെ വീണ്ടും നിയോഗിക്കുമോ?',
+                    'നിങ്ങൾ ഞങ്ങളുടെ വെബ്സൈറ്റ് എങ്ങനെ റേറ്റ് ചെയ്യും?',
+                    'നിങ്ങൾ ഞങ്ങളെ മറ്റുള്ളവരോട് ശുപാർശ ചെയ്യുമോ?',
+                    'മറ്റെന്തെങ്കിലും പ്രതികരണം അല്ലെങ്കിൽ അഭിപ്രായം?'
+                ],
+                questionOptions: [
+                    ['അതെ', 'ഇല്ല', 'നിരപേക്ഷ'],
+                    ['മികച്ചത്', 'നന്നായി', 'മോശം'],
+                    ['അതെ', 'ഇല്ല', 'നിരപേക്ഷ'],
+                    ['മികച്ചത്', 'നന്നായി', 'മോശം'],
+                    ['അതെ', 'ഇല്ല', 'നിരപേക്ഷ'],
+                    ['മികച്ചത്', 'നന്നായി', 'മോശം'],
+                    ['അതെ', 'ഇല്ല', 'നിരപേക്ഷ'],
+                    null
+                ]
+            },
+            pa: {
+                mainTitle: 'ਿਆਹੀ ਮਤਲਬ',
+                subtitle: 'ਕਿਰਪਾ ਕਰਕੇ ਨਿਯੁਕਤ ਕੰਮ ਕਰਨ ਨਾਲ ਆਪਣਾ ਅਨੁਭਵ ਸਾਂਝਾ ਕਰੋ',
+                ratingTitle: 'ਆਪਣਾ ਅਨੁਭਵ ਮਾਪੋ',
+                questionsTitle: 'ਮਤਲਬ ਸਵਾਲ',
+                submitBtn: 'ਮਤਲਬ ਜਮਾ ਕਰੋ',
+                thankYouTitle: 'ਧੰਨਵਾਦ!',
+                thankYouMsg: 'ਆਪਣਾ ਮਤਲਬ ਕਾਮਯਾਬ ਨਾਲ ਜਮਾ ਕੀਤਾ ਗਿਆ ਹੈ।',
+                backBtn: 'ਕੰਮਾਂ ਨੂੰ ਵਾਪਿਸ',
+                questions: [
+                    'ਕੀ ਤੁਸੀਂ ਸਾਡੀ ਐਪ ਵਰਤਦੇ ਸਮੇਂ ਕੋਈ ਸਮੱਸਿਆ ਆ ਗਈ?',
+                    'ਕਰਮਚਾਰੀ ਦਾ ਵਿਵਹਾਰ ਅਤੇ ਪੇਸ਼ਾਗਤ ਕੀ ਸੀ?',
+                    'ਕੀ ਮਜ਼ਦੂਰ ਸਹਿਮਤ ਮਿਤੀ ਅਤੇ ਸਮੇਂ ਆਇਆ?',
+                    'ਤੁਸੀਂ ਕੰਮ ਦੀ ਗੁਣਵੱਤਾ ਕੋ ਕਿਆ ਦਰਜਾ ਦਿਵਾਂ?',
+                    'ਕੀ ਤੁਸੀਂ ਇਸ ਮਜ਼ਦੂਰ ਨੂੰ ਫਿਰ ਨਿਯੁਕਤ ਕਰਾਗੇ?',
+                    'ਤੁਸੀਂ ਸਾਡੀ ਵੈਬਸਾਈਟ ਕੋ ਕਿਆ ਦਰਜਾ ਦਿਵਾਂ?',
+                    'ਕੀ ਤੁਸੀਂ ਸਾਨੂੰ ਦੂਜਿਆਂ ਨੂੰ ਸਿਫਾਰਸ਼ ਕਰਾਗੇ?',
+                    'ਕੋਈ ਹੋਰ ਮਤਲਬ ਜਾਂ ਪ੍ਰਸ਼ਨ?'
+                ],
+                questionOptions: [
+                    ['ਹਾ', 'ਨਹੀ', 'ਨਿਰਪੇਖ'],
+                    ['ਸਰੂੱਤਮ', 'ਚੰਗਾ', 'ਖਰਾਬ'],
+                    ['ਹਾ', 'ਨਹੀ', 'ਨਿਰਪੇਖ'],
+                    ['ਸਰੂੱਤਮ', 'ਚੰਗਾ', 'ਖਰਾਬ'],
+                    ['ਹਾ', 'ਨਹੀ', 'ਨਿਰਪੇਖ'],
+                    ['ਸਰੂੱਤਮ', 'ਚੰਗਾ', 'ਖਰਾਬ'],
+                    ['ਹਾ', 'ਨਹੀ', 'ਨਿਰਪੇਖ'],
+                    null
+                ]
+            },
+            as: {
+                mainTitle: 'নিয়োগকর্তা মতামত',
+                subtitle: 'দয়া কৰি নিয়োজিত কর্মীৰ সাথে আপোনাৰ অনুভব শেয়াৰ কৰক',
+                ratingTitle: 'আপোনাৰ অনুভব মূল্যায়ন কৰক',
+                questionsTitle: 'মতামত প্রশ্ন',
+                submitBtn: 'মতামত জমা দিক',
+                thankYouTitle: 'ধন্যবাদ!',
+                thankYouMsg: 'আপোনাৰ মতামত সফলভাৱে জমা দিয়া হৈছে।',
+                backBtn: 'কর্মৰ ওচৰ ফৰূৱ',
+                questions: [
+                    'আমাৰ অ্যাপ ব্যৱহাৰ কৰোঁতে আপোনাৰ কোনো সমস্যা হৈছে নে?',
+                    'কর্মীৰ আচৰণ আৰু পেশাদাৰিত্ব কেনে আছিল?',
+                    'কর্মী সম্মত তাৰিখ আৰু সময়ত আহিছে?',
+                    'আপোনি কৰ্মৰ মানদণ্ড কিভাৱে মূল্যায়ন কৰিব?',
+                    'আপোনি এই কর্মীক পুনৰ নিয়োগ কৰিব নে?',
+                    'আপোনি আমাৰ ওয়েবছাইট কিভাৱে মূল্যায়ন কৰিব?',
+                    'আপোনি আমাক আনলোকক সুপাৰিশ কৰিব নে?',
+                    'অন্য কোনো মতামত বা মন্তব্য?'
+                ],
+                questionOptions: [
+                    ['হয়', 'না', 'নিরপেক্ষ'],
+                    ['উত্তম', 'ভাল', 'খারাপ'],
+                    ['হয়', 'না', 'নিরপেক্ষ'],
+                    ['উত্তম', 'ভাল', 'খারাপ'],
+                    ['হয়', 'না', 'নিরপেক্ষ'],
+                    ['উত্তম', 'ভাল', 'খারাপ'],
+                    ['হয়', 'না', 'নিরপেক্ষ'],
+                    null
+                ]
+            }
+        };
+
+        let selectedRating = 0;
+        const feedbackAnswers = {};
+
+        function changeLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            updateUI(lang);
+        }
+
+        function updateUI(lang) {
+            const data = translations[lang] || translations.en;
+            document.getElementById('mainTitle').textContent = data.mainTitle;
+            document.getElementById('subtitle').textContent = data.subtitle;
+            document.getElementById('ratingTitle').textContent = data.ratingTitle;
+            document.getElementById('questionsTitle').textContent = data.questionsTitle;
+            document.getElementById('submitBtn').textContent = data.submitBtn;
+            document.getElementById('thankYouTitle').textContent = data.thankYouTitle;
+            document.getElementById('thankYouMsg').textContent = data.thankYouMsg;
+            document.getElementById('backBtn').textContent = data.backBtn;
+
+            renderStars();
+            renderQuestions(data.questions, data.questionOptions);
+        }
+
+        function renderStars() {
+            const starRating = document.getElementById('starRating');
+            starRating.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const star = document.createElement('span');
+                star.className = 'star' + (i <= selectedRating ? ' active' : '');
+                star.innerHTML = '★';
+                star.onclick = () => selectRating(i);
+                starRating.appendChild(star);
+            }
+        }
+
+        function selectRating(rating) {
+            selectedRating = rating;
+            renderStars();
+            checkFormCompletion();
+        }
+
+        function renderQuestions(questions, questionOptions) {
+            const container = document.getElementById('questionContainer');
+            container.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const div = document.createElement('div');
+                div.className = 'question';
+                
+                if (questionOptions[index] === null) {
+                    // Last question is for additional comments
+                    div.innerHTML = `
+                        <label>${question}</label>
+                        <textarea id="q${index}" onchange="feedbackAnswers.q${index} = this.value; checkFormCompletion()"></textarea>
+                    `;
+                } else {
+                    // Other questions are multiple choice
+                    const options = questionOptions[index];
+                    let optionsHTML = '<div class="radio-group">';
+                    options.forEach((option, optIndex) => {
+                        optionsHTML += `
+                            <div class="radio-item">
+                                <input type="radio" name="q${index}" value="${option}" id="q${index}_${optIndex}" onchange="feedbackAnswers.q${index} = this.value; checkFormCompletion()">
+                                <label for="q${index}_${optIndex}" style="margin: 0;">${option}</label>
+                            </div>
+                        `;
+                    });
+                    optionsHTML += '</div>';
+                    
+                    div.innerHTML = `
+                        <label>${question}</label>
+                        ${optionsHTML}
+                    `;
+                }
+                container.appendChild(div);
+            });
+        }
+
+        function checkFormCompletion() {
+            const lang = localStorage.getItem('preferredLanguage') || 'en';
+            const data = translations[lang];
+            const totalQuestions = data.questions.length;
+            let answeredCount = 0;
+
+            for (let i = 0; i < totalQuestions; i++) {
+                if (feedbackAnswers[`q${i}`]) {
+                    answeredCount++;
+                }
+            }
+
+            const isComplete = selectedRating > 0 && answeredCount === totalQuestions;
+            document.getElementById('submitBtn').disabled = !isComplete;
+        }
+
+        function submitFeedback() {
+            const lang = localStorage.getItem('preferredLanguage') || 'en';
+            const feedback = {
+                rating: selectedRating,
+                answers: feedbackAnswers,
+                timestamp: new Date().toLocaleString(),
+                language: lang
+            };
+
+            // Save to localStorage
+            const allFeedback = JSON.parse(localStorage.getItem('hirerFeedback') || '[]');
+            allFeedback.push(feedback);
+            localStorage.setItem('hirerFeedback', JSON.stringify(allFeedback));
+
+            // Show success message
+            document.getElementById('feedbackForm').style.display = 'none';
+            document.getElementById('successMessage').classList.add('show');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+            document.getElementById('langSelector').value = savedLang;
+            updateUI(savedLang);
+        });
+    </script>
+</body>
+</html>

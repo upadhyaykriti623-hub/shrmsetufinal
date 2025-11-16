@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Reviews | ShramSetu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #FFF8E7;
+            color: #4B3621;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #6B4226;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #8B5A3C;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .reviews-grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+        .review-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #FF7F11;
+        }
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #4B3621;
+        }
+        .average-rating {
+            color: #FF7F11;
+            font-size: 20px;
+        }
+        .review-date {
+            font-size: 12px;
+            color: #999;
+        }
+        .review-content {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+        }
+        .no-reviews {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+        }
+        .back-btn {
+            display: inline-block;
+            margin: 30px auto;
+            padding: 12px 30px;
+            background: #FF7F11;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .back-btn:hover {
+            background: #6B4226;
+        }
+        .back-container {
+            text-align: center;
+        }
+        .lang-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .lang-selector select {
+            background: #FF7F11;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        /* Added delete button styling */
+        .delete-btn {
+            background: #FF6B6B;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.3s;
+            margin-top: 12px;
+        }
+        .delete-btn:hover {
+            background: #CC5555;
+        }
+    </style>
+</head>
+<body>
+    <div class="lang-selector">
+        <select id="langSelector" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="bn">বাংলা</option>
+            <option value="te">తెలుగు</option>
+            <option value="mr">मराठी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="ur">اردو</option>
+            <option value="gu">ગુજરાતી</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="or">ଓଡ଼ିଆ</option>
+            <option value="ml">മലയാളം</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="as">অসমীয়া</option>
+        </select>
+    </div>
+
+    <div class="container">
+        <h1 id="mainTitle">Worker Feedback Reviews</h1>
+        <div class="subtitle" id="subtitle">See feedback from hired workers</div>
+
+        <div id="reviewsContainer" class="reviews-grid"></div>
+
+        <div class="back-container">
+            <a href="index.html" class="back-btn" id="backBtn">Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                mainTitle: 'Worker Feedback Reviews',
+                subtitle: 'See feedback from hired workers',
+                backBtn: 'Back to Home',
+                noReviews: 'No feedback yet.',
+                avgRating: 'Avg Rating',
+                deleteBtn: 'Delete'
+            },
+            hi: {
+                mainTitle: 'कर्मचारी प्रतिक्रिया समीक्षा',
+                subtitle: 'नियुक्त कर्मचारियों से प्रतिक्रिया देखें',
+                backBtn: 'होम पर वापस जाएं',
+                noReviews: 'अभी तक कोई प्रतिक्रिया नहीं।',
+                avgRating: 'औसत रेटिंग',
+                deleteBtn: 'हटाएं'
+            },
+            bn: {
+                mainTitle: 'শ্রমিক প্রতিক্রিয়া পর্যালোচনা',
+                subtitle: 'নিযুক্ত শ্রমিকদের কাছ থেকে প্রতিক্রিয়া দেখুন',
+                backBtn: 'হোমে ফিরুন',
+                noReviews: 'এখনও কোনো প্রতিক্রিয়া নেই।',
+                avgRating: 'গড় রেটিং',
+                deleteBtn: 'মুছে ফেলুন'
+            },
+            te: {
+                mainTitle: 'కార్మిక ప్రతిక్రియ సమీక్ష',
+                subtitle: 'నియోజిత కార్మికుల నుండి ప్రతిక్రియ చూడండి',
+                backBtn: 'హోమ్‌కు వెళ్లండి',
+                noReviews: 'ఇంకా ఎటువంటి ప్రతిక్రియ లేదు।',
+                avgRating: 'సగటు రేటింగ్',
+                deleteBtn: 'తొలగించు'
+            },
+            mr: {
+                mainTitle: 'कर्मचारी प्रतिक्रिया समीक्षा',
+                subtitle: 'नियुक्त कामगारांकडून प्रतिक्रिया पहा',
+                backBtn: 'होमला परत या',
+                noReviews: 'अजून कोणत्याही प्रतिक्रिया नाही।',
+                avgRating: 'सरासरी रेटिंग',
+                deleteBtn: 'हटवा'
+            },
+            ta: {
+                mainTitle: 'தொழிலாளி கருத்து பர்யালோচனை',
+                subtitle: 'குறிப்பிட்ட தொழிலாளியின் கருத்து பார்க்கவும்',
+                backBtn: 'வீட்டிற்குத் திரும்பவும்',
+                noReviews: 'இன்னும் கருத்து இல்லை।',
+                avgRating: 'சராசரி மதிப்பீடு',
+                deleteBtn: 'நீக்கு'
+            },
+            ur: {
+                mainTitle: 'مزدور بیک بک سمیکش',
+                subtitle: 'نیয گے مزدوروں سے بیک نقطہ نگاہ',
+                backBtn: 'گھر واپس جائیں',
+                noReviews: 'ابھی تک کوئی رائے نہیں۔',
+                avgRating: 'اوسط درجہ بندی',
+                deleteBtn: 'حذف کریں'
+            },
+            gu: {
+                mainTitle: 'શ્રમજક પ્રતિક્રિયા પર્યાલોચન',
+                subtitle: 'નિયુક્ત કામદારોમાંથી પ્રતિક્રિયા જુઓ',
+                backBtn: 'ઘર પર વાપસ',
+                noReviews: 'અभી તક કોઈ પ્રતિક્રિયા નથી।',
+                avgRating: 'સરેરાશ રેટિંગ',
+                deleteBtn: 'હટાવો'
+            },
+            kn: {
+                mainTitle: 'ಕಾರ್ಮಿಕ ಪ್ರತಿಕ್ರಿಯೆ ವಾಕ್ಯಮುಕ್ತ',
+                subtitle: 'ನಿಯೋಜಿತ ಕಾರ್ಮಿಕರಿಂದ ಪ್ರತಿಕ್ರಿಯೆ ನೋಡಿ',
+                backBtn: 'ಮನೆಗೆ ಹಿಂದಿರುಗಿ',
+                noReviews: 'ಇನ್ನೂ ಯಾವುದೇ ಪ್ರತಿಕ್ರಿಯೆ ಇಲ್ಲ।',
+                avgRating: 'ಸರಾಸರಿ ರೇಟಿಂಗ್',
+                deleteBtn: 'ಅಳಿಸಿ'
+            },
+            or: {
+                mainTitle: 'କର୍ମୀଙ୍କ ମତାମତ ବାକ୍ୟଭଙ୍ଗ',
+                subtitle: 'ନିୟୋଜିତ କର୍ମୀଙ୍କଠାରେ ମତାମତ ଦେଖନ୍ତୁ',
+                backBtn: 'ଘରକୁ ଫେରନ୍ତୁ',
+                noReviews: 'ଏବେ ମତାମତ ନାହିଁ।',
+                avgRating: 'ଗଡ଼ ଦରଜା',
+                deleteBtn: 'ଅପସାରଣ କରନ୍ତୁ'
+            },
+            ml: {
+                mainTitle: 'തൊഴിലാളി പ്രതികരണ സമീക്ഷ',
+                subtitle: 'നിയോഗിച്ച തൊഴിലാളിയിൽ നിന്ന് പ്രതികരണം കാണുക',
+                backBtn: 'വീട്ടിലേക്ക് ഫിരിയുക',
+                noReviews: 'ഇതുവരെ പ്രതികരണം ഇല്ല।',
+                avgRating: 'ശരാശരി റേറ്റിംഗ്',
+                deleteBtn: 'ഇല്ലാതാക്കുക'
+            },
+            pa: {
+                mainTitle: 'ਮਜ਼ਦੂਰ ਮਤਲਬ ਪੁਨਰ ਨਾਯ',
+                subtitle: 'ਬੱਧ ਮਜ਼ਦੂਰਾਂ ਤੋਂ ਬਜਾਇਤ ਦੇਖੋ',
+                backBtn: 'ਘਰ ਤੋਂ ਵਾਪਸ',
+                noReviews: 'ਅਜੇ ਕੋਈ ਬਜਾਇਤ ਨਹੀਂ।',
+                avgRating: 'ਗਿਣਤੀ ਦਰਹਾ',
+                deleteBtn: 'ਮਿਟਾਓ'
+            },
+            as: {
+                mainTitle: 'কর্মী মতামত সমীক্ষা',
+                subtitle: 'নিয়োজিত কর্মীদের কাছ থেকে মতামত দেখুন',
+                backBtn: 'গৃহে ফিরুন',
+                noReviews: 'এখনও কোনো মতামত নেই।',
+                avgRating: 'গড় মূল্যায়ন',
+                deleteBtn: 'মুছে ফেলা'
+            }
+        };
+
+        const sampleReviews = [
+            {
+                timestamp: '15 Nov 2024',
+                answers: { quality: 5, punctuality: 5, professionalism: 4 }
+            },
+            {
+                timestamp: '14 Nov 2024',
+                answers: { quality: 4, punctuality: 5, professionalism: 5 }
+            },
+            {
+                timestamp: '13 Nov 2024',
+                answers: { quality: 5, punctuality: 4, professionalism: 5 }
+            },
+            {
+                timestamp: '12 Nov 2024',
+                answers: { quality: 4, punctuality: 4, professionalism: 4 }
+            },
+            {
+                timestamp: '11 Nov 2024',
+                answers: { quality: 5, punctuality: 5, professionalism: 5 }
+            },
+            {
+                timestamp: '10 Nov 2024',
+                answers: { quality: 3, punctuality: 4, professionalism: 4 }
+            }
+        ];
+
+        function changeLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            loadReviews();
+        }
+
+        function updateUI(lang) {
+            const data = translations[lang] || translations.en;
+            document.getElementById('mainTitle').textContent = data.mainTitle;
+            document.getElementById('subtitle').textContent = data.subtitle;
+            document.getElementById('backBtn').textContent = data.backBtn;
+        }
+
+        function deleteReview(index) {
+            let reviews = JSON.parse(localStorage.getItem('workerFeedback') || '[]');
+            if (reviews.length === 0) {
+                reviews = sampleReviews;
+            }
+            reviews.splice(index, 1);
+            localStorage.setItem('workerFeedback', JSON.stringify(reviews));
+            loadReviews();
+        }
+
+        function loadReviews() {
+            const lang = localStorage.getItem('preferredLanguage') || 'en';
+            updateUI(lang);
+
+            let reviews = JSON.parse(localStorage.getItem('workerFeedback') || '[]');
+            if (reviews.length === 0) {
+                reviews = sampleReviews;
+            }
+            
+            const container = document.getElementById('reviewsContainer');
+            const data = translations[lang];
+
+            container.innerHTML = '';
+
+            if (reviews.length === 0) {
+                container.innerHTML = `<div class="no-reviews">${data.noReviews}</div>`;
+                return;
+            }
+
+            reviews.forEach((review, index) => {
+                const ratings = Object.values(review.answers);
+                const avgRating = (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1);
+                const stars = '★'.repeat(Math.round(avgRating)) + '☆'.repeat(5 - Math.round(avgRating));
+
+                const card = document.createElement('div');
+                card.className = 'review-card';
+                card.innerHTML = `
+                    <div class="review-header">
+                        <div class="average-rating">${stars}</div>
+                        <div class="review-date">${review.timestamp}</div>
+                    </div>
+                    <div class="review-content">
+                        <strong>${data.avgRating}: ${avgRating}/5</strong>
+                        <div style="margin-top: 10px;">Ratings: ${ratings.join(', ')}</div>
+                    </div>
+                    <!-- Added delete button -->
+                    <button class="delete-btn" onclick="deleteReview(${index})">${data.deleteBtn}</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+            document.getElementById('langSelector').value = savedLang;
+            loadReviews();
+        });
+    </script>
+</body>
+</html>
